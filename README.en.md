@@ -4,6 +4,28 @@
 
 A Windows app that brings the world's public data together on a 3D globe: aircraft, satellites, ships, public traffic cameras, weather, disasters, politics, TV, music, crypto prices and more. It is written in C++20 and uses no third-party libraries (Direct3D 11 / Direct2D / WinHTTP / Media Foundation).
 
+![Overview screen with the 3D globe and key world figures](docs/images/en/overview.jpg)
+
+## Screenshots
+
+**3D terrain (Mount Fuji)**
+
+![3D terrain with Mount Fuji seen at an angle](docs/images/en/terrain.jpg)
+
+**Nine public cameras at once**
+
+![Video from nine public traffic cameras side by side](docs/images/en/cameras.jpg)
+
+**Following an aircraft**
+
+![3D view from behind an airliner in flight, with route details](docs/images/en/aircraft.jpg)
+
+**AI model rankings**
+
+![List of AI models ordered by overall capability](docs/images/en/ai-models.jpg)
+
+Captured on 2026-12-31. High-frequency aircraft reception was switched off for the aircraft picture. Map imagery providers are credited inside each picture.
+
 ## Getting started
 
 There is no prebuilt executable in this repository, so build it yourself.
