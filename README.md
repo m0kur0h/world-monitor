@@ -32,7 +32,7 @@
 
 **必要なもの**
 
-- Windows 11(動作確認はこの版だけです)と、Direct3D 11 に対応したGPU
+- Windows 11(動作確認はこの版だけです)Direct3D 11 に対応したGPU
 - Visual Studio 2022 の「C++によるデスクトップ開発」
 - インターネット接続
 
