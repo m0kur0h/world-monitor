@@ -1,0 +1,152 @@
+Genel bakış
+Yapay zekâ
+Siyaset
+TV
+Müzik
+Nüfus
+Hava durumu
+Kripto para
+Uçaklar
+Uydular
+Gemiler
+Kameralar
+Afetler
+Uzay
+Siber
+Sosyal medya
+Uyarı ve favoriler
+Ayarlar
+Açık
+Az bulutlu
+Bulutlu
+Sis
+Çisenti
+Yağmur
+Kar
+Sağanak
+Kar sağanağı
+Gök gürültülü
+Depremler
+Yanardağ
+Orman yangını
+Favoriler
+Dil
+Görünüm
+Vurgu rengi
+Sıcaklık
+İrtifa ve hız
+Uyarı sesi
+Eksikleri makine çevirisiyle tamamla
+Hacker efektleri
+Tam şarkıları şurada aç
+Yerleşik
+Makine
+Çevriliyor %d / %d
+Çevrildi %d / %d
+Dünya nüfusu
+Yerel saat
+Her şeyde ara
+Son haberler
+Ayrıntılar
+Ülke
+Ülke adı veya kodu ara
+Devlet başkanı
+Hükûmet başkanı
+Yönetim biçimi
+Başkent
+Nüfus (tahmini)
+Başkentte hava
+TV kanalları
+Kanallar
+Bugünkü programlar
+▶ İzle
+■ Durdur
+Popüler
+Radyo
+Radyo
+Tam
+Önizleme
+Önizleme 30 sn
+Tümü
+Şarkı, sanatçı, radyo ara
+Sonuçlar
+Bulunamadı
+Yükleniyor…
+Kullanılamıyor
+Ülke sıralaması
+Bugünkü ölümler
+Nem / rüzgâr
+Hava kalitesi (AQI)
+48 saatlik sıcaklık
+7 günlük tahmin
+Coinler
+Canlı
+Askerî
+Acil
+Helikopter
+Büyük
+Takip et
+● Takip ediliyor
+Uçak görünümü (3D)
+İşletmeci
+Tip
+Tescil
+Tür
+Varış
+İrtifa
+Hız
+Konum
+İz
+Uydular
+Yağış
+Kablolar
+Sınırlar
+Izgara
+3B arazi
+Harita
+Uydu
+Hologram
+Döndür
+Sıfırla
+Zaman makinesi
+Canlı
+Arazi abartısı
+Kamera duvarı
+◀ Önceki
+Sonraki ▶
+Kapat
+Ses
+Durdur
+Ekle
+Sil
+Kaydet
+Zekâ
+Sohbet
+Web geliştirme
+Görme
+Görsel üretimi
+Video üretimi
+Arama
+Belgeler
+En zeki modeller
+%d model
+Sınırlı
+Genel sıra
+Geliştirici
+Yayın tarihi
+Uyarı ekle
+Etkin uyarılar
+Geçmiş
+Fiyat üstünde
+Fiyat altında
+Uydu geçişi
+Havalimanı
+Ekran
+Henüz yok
+Veri akışları
+Dünya nüfusu (tahmini)
+Uçuştaki uçaklar
+Etkin uydular
+Kamuya açık kameralar
+Dünya haberleri
+Devlet başkanı

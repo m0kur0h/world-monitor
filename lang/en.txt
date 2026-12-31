@@ -1,0 +1,559 @@
+Overview
+AI models
+Politics
+TV
+Music
+Population
+Weather
+Crypto
+Aircraft
+Satellites
+Ships
+Cameras
+Disasters
+Space
+Cyber
+Social watch
+Alerts & favorites
+Settings
+Clear
+Mostly clear
+Cloudy
+Fog
+Drizzle
+Rain
+Snow
+Showers
+Snow showers
+Thunderstorm
+Earthquakes
+Volcano
+Wildfire
+Favorites
+Language
+Display
+Accent color
+Temperature
+Altitude & speed
+Alert sound
+Fill missing text by machine translation
+Hacker-style scanlines and boot screen
+Open full songs in
+Built in
+Machine
+Translating %d / %d
+Translated %d / %d
+World population
+Local time
+Search everything
+Latest news
+Details
+Country
+Search by country name or code
+Head of state
+Head of government
+Government
+Capital
+Population (est.)
+Weather in capital
+TV channels
+Channels
+Today's programs
+▶ Watch
+■ Stop
+Top songs
+Radio
+Radio
+Full
+Preview
+Preview 30s
+All
+Search songs, artists, radio stations
+Results
+Nothing found
+Loading…
+Unavailable
+Country ranking
+Deaths today
+Humidity / wind
+Air quality (US AQI)
+48-hour temperature
+7-day forecast
+Coins
+Live
+Military
+Emergency
+Helicopter
+Heavy
+Track
+● Tracking
+Chase view (3D)
+Operator
+Type
+Registration
+Kind
+Destination
+Altitude
+Speed
+Position
+Trail
+Satellites
+Rain
+Cables
+Borders
+Grid
+3D terrain
+Map
+Satellite
+Hologram
+Auto-rotate
+Reset view
+Time machine
+Go live
+Terrain height
+Camera wall
+◀ Back
+Next ▶
+Close
+Volume
+Stop
+Add
+Delete
+Save
+Intelligence
+Chat
+Web dev
+Vision
+Image gen
+Video gen
+Search
+Documents
+Smartest AI models
+%d models
+Limited
+Overall rank
+Developer
+Released
+Add an alert
+Active alerts
+Alert history
+Price above
+Price below
+Satellite pass
+Airport
+Screen
+None yet
+Data feeds
+World population (est.)
+Aircraft in flight
+Active satellites
+Public cameras
+World news
+Head of state
+Severe storm
+Sea and lake ice
+Flood
+Landslide
+Drought
+Dust and haze
+Other
+Tanker
+Cargo ship
+Passenger ship
+Fishing vessel
+Tug
+Pilot vessel
+Military vessel
+Yacht / pleasure craft
+High-speed craft
+  %s  %.1f kn
+Loading
+Hottest capital
+Coldest capital
+Earthquakes M2.5+ in 24 h
+%d
+Leader data
+Country or territory not covered
+Capital / region
+ – political news
+No articles found
+%d channels
+Channel or genre (news, sports, music …)
+No channels are registered
+Official
+Official ↗
+TVmaze has no listings for this country today
+Full %d:%02d
+Full ↗
+"Full" tracks play to the end. Commercial songs are 30-second previews for rights reasons; "Full ↗" continues in a music service. Choose the service in Settings.
+Apple Music has no chart for this country
+No radio stations are registered
+World population clock
+Births today (since 00:00 UTC)
+Net growth this year
+Statistical basis
+World Bank %d, projected from mid-year
+Good
+Moderate
+Unhealthy for sensitive groups
+Unhealthy
+Very unhealthy
+PM2.5 / UV index
+Forecast unavailable
+In Japanese yen (reference rate)
+24 h high / low
+24 h turnover
+Market mood (0 = fear, 100 = greed)
+Extreme fear
+Fear
+Neutral
+Greed
+Extreme greed
+1 min
+15 min
+1 h
+4 h
+1 day
+Flight, country, type, airline, registration (e.g. JAL, B789)
+Receiving  %.0f positions/s
+Measured in last 15 s: %s of %s aircraft
+An aircraft flashes white when a measured position arrives. Bright: measured within 30 s. Dim: estimated position. Aircraft in view and tracked aircraft are updated first.
+On ground
+Satellite name or NORAD number (e.g. ISS, HIMAWARI, 25544)
+N
+NE
+E
+SE
+S
+SW
+W
+NW
+Launched
+in %d d %d h
+in %02d:%02d:%02d
+Ship name, destination, MMSI number
+Show the Baltic Sea
+Ships under way
+AIS signals published by the Finnish authorities, covering the area around the Baltic Sea. Worldwide AIS is paid or needs registration, so it is not included.
+5 lower
+5 upper
+6 lower
+6 upper
+Earthquakes in Japan (checked every 10 s)
+Depth %.0f km
+Natural disasters in progress
+Search by kind or name (e.g. volcano, storm)
+Information may be late or missing. For evacuation decisions, follow official announcements.
+Calculating…
+High-orbit satellites are not covered
+No good passes within 48 hours
+  max elevation %.0f°  %d min
+★ May be visible to the naked eye
+Space weather
+Geomagnetic Kp index (3-hourly, above red line = storm)
+Current Kp
+Severe geomagnetic storm
+Geomagnetic storm
+Slightly active
+Quiet
+Solar wind speed
+Solar flare now / recent maximum
+New moon
+Waxing crescent
+First quarter
+Waxing gibbous
+Full moon
+Waning gibbous
+Last quarter
+Waning crescent
+Moon age
+ISS passes
+Device time
+Upcoming rocket launches
+Known exploited vulnerabilities (US CISA)
+Product or CVE number (e.g. Microsoft, Chrome)
+Used by ransomware
+Submarine cables of the world
+%d
+Search by cable name
+Show on globe
+Source: TeleGeography (CC BY-NC-SA 3.0)
+Search by place or road (e.g. Oakland)
+Taiwan
+California
+Minnesota
+Iowa
+Kansas
+Delaware
+Colorado
+Indiana
+London
+Hong Kong
+Singapore
+Spain
+Finland
+Iceland
+New Zealand
+Oregon
+Kentucky
+Nebraska
+Video only
+9-camera wall
+Only cameras that transport and road authorities publish for the public are included.
+Still image
+Short clip
+● Live
+Alert words
+Search term / #hashtag / from:account
+@account name or video URL
+Invite link or channel ID
+Words to be alerted about
+Watched targets
+Add public accounts, search terms or servers to watch above.
+API keys (stored encrypted on this device)
+ : registered
+ : not registered
+Detected posts
+Alerts %d
+Model or developer (e.g. Claude, GPT, Google)
+A capability index combining many benchmark results. The band is the margin of error; when bands overlap, the order is not certain. Source: Epoch AI (CC BY)
+Users compared two answers and voted for the better one. The band is the margin of error. Source: LMArena
+Open
+%s votes
+No overall index has been published for this model yet.
+#%d of %d
+Capability index (range)
+Chat arena rating
+%.0f  (#%d)
+Access
+Price in / out (per 1M tokens)
+Context length
+Models from the same developer
+#%d   %.1f
+Aircraft "%s" detected: %d
+passes overhead in %d min (max elevation %.0f°)
+Earthquake M%.1f  %s
+e.g. BTC 60000
+e.g. BTC 40000
+e.g. JAL, B789, Japan
+e.g. 6.0 (magnitude)
+e.g. ISS (passing over the selected capital)
+Please enter it as in the example
+Select something and press ☆ at the top right to add it.
+%d languages
+Search languages (e.g. English, 中文, Español)
+The design is a C++ port of Tremor (Apache License 2.0). Machine translation uses MyMemory; only fixed interface text is sent.
+Search music
+Search countries, flights, satellites, airports, AI models, songs and more
+↑↓ Select   Enter Open   Esc Close
+Connecting
+Reconnecting
+Video offline
+Connecting to video
+Receiving…
+● Tracking (click to stop)
+Signal lost. It will reappear when it is back in range.
+Measured %.1f s ago
+Measured
+Exit chase view
+%s km left  about %d h %02d min
+Remaining
+  Military
+Altitude / climb rate
+Speed / heading
+Squawk
+  Emergency
+  Radio failure
+  Hijack
+%.1f kn / %.0f°
+Last received
+City
+Aircraft within 80 km
+Descending
+Climbing
+Level
+Position
+Last updated
+Open the source ↗
+The orbit cannot be calculated (it may have re-entered)
+Ground point
+Passing over
+Ocean
+Orbital period
+%.1f min
+NORAD / international ID
+Orbital data time
+Line colors
+Light blue = orbit / orange = ground track
+Pass forecast
+Enlarged in the centre
+Close enlarged view
+Enlarge
+Show on map
+Provider
+Time
+Depth
+Epicenter
+Open USGS details ↗
+Growth rate / year
+%d channels
+Monitor
+Eye height %s   Objects %s
+Imagery: 
+ (capture date varies by place)
+Loading detailed imagery… %d left
+Measured %.1f s ago
+Estimated position
+Heading
+Seconds since measured
+Rain
+ observed (RainViewer)
+Receiving rain radar…
+%d cameras live
+Wheel to zoom, drag to move
+%d alerts
+Direct3D 11 could not be started. Please update your graphics driver.
+The screen could not be set up.
+The drawing engine could not be set up.
+Test playback
+The screen buffer could not be obtained.
+The graphics device was disconnected. Please restart the app.
+%d s ago
+%d min ago
+%d h ago
+%d d ago
+Cannot connect to the stream server
+This format cannot be decoded
+Off air, region-locked, or an unsupported format
+Cannot play
+Today's machine translation limit is reached. The rest will be translated tomorrow
+Machine translation does not support this language, so English is used
+Crewed
+Navigation
+Weather / Earth obs.
+Geostationary
+OneWeb and other comms
+Connecting…
+Parse error
+Border data unavailable
+World
+%d countries/regions%s
+ (some population data missing)
+Wikidata unavailable
+ (since %s)
+%d countries (Wikidata)
+NHK Politics
+NHK World
+world politics when:1d
+Download failed
+%d items / %d outlets
+Today's free quota is used up
+%d aircraft (global overview)
+%.0f positions/s
+Backup and military feed
+Busy, adjusting the interval
+No response
+%d airports
+Invalid orbital data
+%d satellites (orbital data)
+London TfL
+California Caltrans
+Hong Kong Transport Dept.
+Singapore LTA
+Finland Fintraffic
+New Zealand NZTA
+Minnesota MnDOT
+Iowa DOT
+Kansas KDOT
+Colorado CDOT
+Indiana INDOT
+Nebraska NDOT
+Delaware DelDOT
+Taiwan Highway Bureau
+Spain DGT
+Iceland Vegagerðin
+Oregon ODOT
+Kentucky KYTC
+%d cameras / %d with video
+%d in 24 h
+Waiting for country data
+%d / %d cities
+%d coins
+Crypto WebSocket
+LIVE %d updates
+Reconnecting…
+%d channels / streams %d / %d countries
+No data
+Idle (starts when ships are shown)
+%d ships (around the Baltic Sea)
+No tsunami risk
+Tsunami forecast in effect
+Slight sea level changes
+Checking for a tsunami
+Intensity
+Earthquake Early Warning (alert)
+,
+Tsunami forecast
+No records
+Latest %s, intensity %s
+%d in progress
+Idle (starts when rain is shown)
+Observed %s
+Partly unavailable
+Kp %.1f / solar wind %.0f km/s
+%d scheduled
+%d items
+%d
+Idle
+Active
+Checking…
+News
+Bearer Token not set (register below)
+Authentication error: check the token
+This token's plan does not allow search
+Usage limit reached
+Watching  latest %d
+Invalid or expired invite
+Members
+ / online
+Bot Token not set (register below)
+The bot cannot view this channel
+Watching  updates every 5–15 s
+(No text. Check Message Content Intent)
+(Attachment)
+Enter an @account name or a video URL
+Private, deleted, or does not exist
+Public
+Public information changed:
+Active (X / Discord / news)
+The response could not be read
+%d watched / %d need attention
+Nothing watched
+Countries and population
+NASA satellite imagery
+Surface 8K / night lights 4K
+Cloud imagery (VIIRS)
+Idle (starts in satellite view)
+Captured %s
+Elevation data
+2048x1024 3D terrain
+Political leaders
+World news
+AI ranking (Epoch AI)
+Air quality (Open-Meteo)
+Aircraft (adsb.fi)
+Aircraft (adsb.lol)
+Aircraft (OpenSky)
+Ship AIS
+Japan quakes and tsunami
+Natural disasters (NASA)
+Rain radar
+Space weather (NOAA)
+Rocket launches
+Vulnerabilities (CISA)
+Market mood index
+Satellites (CelesTrak)
+Earthquakes (USGS)
+Weather (Open-Meteo)
+Crypto (Binance)
+TV channels (iptv-org)

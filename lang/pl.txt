@@ -1,0 +1,152 @@
+Przegląd
+Modele AI
+Polityka
+Telewizja
+Muzyka
+Ludność
+Pogoda
+Kryptowaluty
+Samoloty
+Satelity
+Statki
+Kamery
+Katastrofy
+Kosmos
+Cyber
+Media społeczn.
+Alerty i ulubione
+Ustawienia
+Bezchmurnie
+Prawie bezchmurnie
+Pochmurno
+Mgła
+Mżawka
+Deszcz
+Śnieg
+Przelotny deszcz
+Przelotny śnieg
+Burza
+Trzęsienia ziemi
+Wulkan
+Pożar lasu
+Ulubione
+Język
+Wygląd
+Kolor akcentu
+Temperatura
+Wysokość i prędkość
+Dźwięk alertu
+Uzupełniaj tłumaczeniem maszynowym
+Efekty hakerskie i ekran startowy
+Otwieraj pełne utwory w
+Wbudowany
+Maszynowe
+Tłumaczenie %d / %d
+Przetłumaczono %d / %d
+Ludność świata
+Czas lokalny
+Szukaj wszędzie
+Wiadomości
+Szczegóły
+Kraj
+Szukaj kraju lub kodu
+Głowa państwa
+Szef rządu
+Ustrój
+Stolica
+Ludność (szac.)
+Pogoda w stolicy
+Kanały TV
+Kanały
+Dzisiejszy program
+▶ Oglądaj
+■ Stop
+Popularne
+Radio
+Radio
+Pełny
+Fragment
+Fragment 30 s
+Wszystko
+Szukaj utworów, artystów, radia
+Wyniki
+Nic nie znaleziono
+Wczytywanie…
+Niedostępne
+Ranking krajów
+Zgony dzisiaj
+Wilgotność / wiatr
+Jakość powietrza (AQI)
+Temperatura 48 h
+Prognoza 7 dni
+Monety
+Na żywo
+Wojskowe
+Alarm
+Helikopter
+Duże
+Śledź
+● Śledzenie
+Widok z samolotu (3D)
+Operator
+Typ
+Rejestracja
+Rodzaj
+Cel
+Wysokość
+Prędkość
+Pozycja
+Ślad
+Satelity
+Opady
+Kable
+Granice
+Siatka
+Teren 3D
+Mapa
+Satelita
+Hologram
+Obrót
+Resetuj
+Powtórka
+Na żywo
+Rzeźba terenu
+Ściana kamer
+◀ Wstecz
+Dalej ▶
+Zamknij
+Głośność
+Stop
+Dodaj
+Usuń
+Zapisz
+Inteligencja
+Czat
+Tworzenie stron
+Widzenie
+Obrazy
+Wideo
+Wyszukiwanie
+Dokumenty
+Najmądrzejsze AI
+Modeli: %d
+Ograniczony
+Miejsce ogólne
+Twórca
+Data wydania
+Dodaj alert
+Aktywne alerty
+Historia
+Cena powyżej
+Cena poniżej
+Przelot satelity
+Lotnisko
+Ekran
+Jeszcze brak
+Źródła danych
+Ludność świata (szac.)
+Samoloty w powietrzu
+Aktywne satelity
+Kamery publiczne
+Wiadomości ze świata
+Głowa państwa

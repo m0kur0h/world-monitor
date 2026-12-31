@@ -1,0 +1,152 @@
+Panoramica
+Modelli IA
+Politica
+TV
+Musica
+Popolazione
+Meteo
+Criptovalute
+Aerei
+Satelliti
+Navi
+Telecamere
+Disastri
+Spazio
+Cyber
+Social
+Avvisi e preferiti
+Impostazioni
+Sereno
+Poco nuvoloso
+Nuvoloso
+Nebbia
+Pioviggine
+Pioggia
+Neve
+Rovesci
+Rovesci di neve
+Temporale
+Terremoti
+Vulcano
+Incendio boschivo
+Preferiti
+Lingua
+Visualizzazione
+Colore principale
+Temperatura
+Quota e velocità
+Suono avvisi
+Completa con traduzione automatica
+Effetto hacker e avvio
+Apri i brani completi in
+Incluso
+Automatica
+Traduzione %d / %d
+Tradotto %d / %d
+Popolazione mondiale
+Ora locale
+Cerca ovunque
+Ultime notizie
+Dettagli
+Paese
+Cerca paese o codice
+Capo di Stato
+Capo del governo
+Forma di governo
+Capitale
+Popolazione (stima)
+Meteo nella capitale
+Canali TV
+Canali
+Programmi di oggi
+▶ Guarda
+■ Ferma
+Più ascoltati
+Radio
+Radio
+Completo
+Anteprima
+Anteprima 30 s
+Tutti
+Cerca brani, artisti, radio
+Risultati
+Nessun risultato
+Caricamento…
+Non disponibile
+Classifica per paese
+Decessi oggi
+Umidità / vento
+Qualità dell'aria (AQI)
+Temperatura 48 ore
+Previsioni 7 giorni
+Monete
+In diretta
+Militari
+Emergenza
+Elicotteri
+Grandi
+Segui
+● In corso
+Vista inseguimento (3D)
+Operatore
+Modello
+Marche
+Tipo
+Destinazione
+Quota
+Velocità
+Posizione
+Scia
+Satelliti
+Pioggia
+Cavi
+Confini
+Griglia
+Rilievo 3D
+Mappa
+Satellite
+Ologramma
+Rotazione
+Ripristina
+Replay
+Live
+Esagera rilievo
+Parete telecamere
+◀ Indietro
+Avanti ▶
+Chiudi
+Volume
+Ferma
+Aggiungi
+Elimina
+Salva
+Intelligenza
+Chat
+Sviluppo web
+Visione
+Immagini
+Video
+Ricerca
+Documenti
+IA più intelligenti
+%d modelli
+Limitato
+Posizione generale
+Sviluppatore
+Rilascio
+Aggiungi avviso
+Avvisi attivi
+Cronologia
+Prezzo sopra
+Prezzo sotto
+Passaggio satellite
+Aeroporto
+Schermata
+Ancora nessuno
+Fonti dati
+Popolazione mondiale (stima)
+Aerei in volo
+Satelliti attivi
+Telecamere pubbliche
+Notizie dal mondo
+Capo di Stato

@@ -1,0 +1,7 @@
+# Build output, downloaded data, settings and tokens
+/build/
+*.exe
+*.obj
+*.res
+.vs/
+.claude/

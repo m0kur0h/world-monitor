@@ -1,0 +1,152 @@
+Tổng quan
+Mô hình AI
+Chính trị
+Truyền hình
+Âm nhạc
+Dân số
+Thời tiết
+Tiền mã hóa
+Máy bay
+Vệ tinh
+Tàu thuyền
+Camera
+Thiên tai
+Vũ trụ
+An ninh mạng
+Mạng xã hội
+Thông báo
+Cài đặt
+Quang đãng
+Ít mây
+Nhiều mây
+Sương mù
+Mưa phùn
+Mưa
+Tuyết
+Mưa rào
+Mưa tuyết
+Dông
+Động đất
+Núi lửa
+Cháy rừng
+Yêu thích
+Ngôn ngữ
+Hiển thị
+Màu nhấn
+Nhiệt độ
+Độ cao và tốc độ
+Âm thông báo
+Bổ sung bằng dịch máy
+Hiệu ứng hacker
+Mở bài hát đầy đủ trong
+Có sẵn
+Dịch máy
+Đang dịch %d / %d
+Đã dịch %d / %d
+Dân số thế giới
+Giờ địa phương
+Tìm mọi thứ
+Tin mới nhất
+Chi tiết
+Quốc gia
+Tìm quốc gia hoặc mã
+Nguyên thủ quốc gia
+Người đứng đầu chính phủ
+Chính thể
+Thủ đô
+Dân số (ước tính)
+Thời tiết thủ đô
+Kênh truyền hình
+Kênh
+Chương trình hôm nay
+▶ Xem
+■ Dừng
+Bài hát hot
+Đài radio
+Radio
+Đầy đủ
+Nghe thử
+Nghe thử 30s
+Tất cả
+Tìm bài hát, nghệ sĩ, radio
+Kết quả
+Không tìm thấy
+Đang tải…
+Không khả dụng
+Xếp hạng quốc gia
+Tử vong hôm nay
+Độ ẩm / gió
+Chất lượng khí (AQI)
+Nhiệt độ 48 giờ
+Dự báo 7 ngày
+Đồng coin
+Trực tiếp
+Quân sự
+Khẩn cấp
+Trực thăng
+Cỡ lớn
+Theo dõi
+● Đang theo dõi
+Góc nhìn máy bay (3D)
+Hãng bay
+Loại
+Số đăng ký
+Loại
+Điểm đến
+Độ cao
+Tốc độ
+Vị trí
+Vệt bay
+Vệ tinh
+Mưa
+Cáp biển
+Biên giới
+Lưới
+Địa hình 3D
+Bản đồ
+Vệ tinh
+Hologram
+Tự xoay
+Đặt lại
+Xem lại
+Trực tiếp
+Độ cao địa hình
+Tường camera
+◀ Trước
+Tiếp ▶
+Đóng
+Âm lượng
+Dừng
+Thêm
+Xóa
+Lưu
+Trí tuệ
+Trò chuyện
+Lập trình web
+Hiểu ảnh
+Tạo ảnh
+Tạo video
+Tìm kiếm
+Tài liệu
+AI thông minh nhất
+%d mô hình
+Giới hạn
+Hạng chung
+Nhà phát triển
+Phát hành
+Thêm thông báo
+Thông báo đang bật
+Lịch sử
+Giá trên
+Giá dưới
+Vệ tinh bay qua
+Sân bay
+Màn hình
+Chưa có
+Nguồn dữ liệu
+Dân số thế giới (ước tính)
+Máy bay đang bay
+Vệ tinh hoạt động
+Camera công cộng
+Tin thế giới
+Nguyên thủ quốc gia

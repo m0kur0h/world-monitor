@@ -1,0 +1,152 @@
+Resumen
+Modelos de IA
+Política
+Televisión
+Música
+Población
+Tiempo
+Criptomonedas
+Aviones
+Satélites
+Barcos
+Cámaras
+Desastres
+Espacio
+Ciberseguridad
+Redes sociales
+Alertas y favoritos
+Ajustes
+Despejado
+Mayormente despejado
+Nublado
+Niebla
+Llovizna
+Lluvia
+Nieve
+Chubascos
+Chubascos de nieve
+Tormenta
+Terremotos
+Volcán
+Incendio forestal
+Favoritos
+Idioma
+Pantalla
+Color de acento
+Temperatura
+Altitud y velocidad
+Sonido de alerta
+Completar con traducción automática
+Efecto hacker e inicio
+Abrir canciones completas en
+Incluido
+Automática
+Traduciendo %d / %d
+Traducido %d / %d
+Población mundial
+Hora local
+Buscar en todo
+Últimas noticias
+Detalles
+País
+Buscar país o código
+Jefe de Estado
+Jefe de Gobierno
+Forma de gobierno
+Capital
+Población (est.)
+Tiempo en la capital
+Canales de TV
+Canales
+Programas de hoy
+▶ Ver
+■ Detener
+Éxitos
+Radios
+Radio
+Completa
+Muestra
+Muestra 30 s
+Todo
+Buscar canciones, artistas, radios
+Resultados
+Sin resultados
+Cargando…
+No disponible
+Clasificación por país
+Muertes hoy
+Humedad / viento
+Calidad del aire (AQI)
+Temperatura 48 h
+Pronóstico 7 días
+Monedas
+En vivo
+Militar
+Emergencia
+Helicóptero
+Grandes
+Seguir
+● Siguiendo
+Vista de seguimiento (3D)
+Operador
+Modelo
+Matrícula
+Tipo
+Destino
+Altitud
+Velocidad
+Posición
+Estela
+Satélites
+Lluvia
+Cables
+Fronteras
+Cuadrícula
+Relieve 3D
+Mapa
+Satélite
+Holograma
+Rotar
+Restablecer
+Repetición
+En vivo
+Exagerar relieve
+Mural de cámaras
+◀ Anterior
+Siguiente ▶
+Cerrar
+Volumen
+Detener
+Añadir
+Eliminar
+Guardar
+Inteligencia
+Chat
+Desarrollo web
+Visión
+Imágenes
+Vídeo
+Búsqueda
+Documentos
+IA más inteligentes
+%d modelos
+Limitado
+Puesto general
+Desarrollador
+Publicado
+Añadir alerta
+Alertas activas
+Historial
+Precio sobre
+Precio bajo
+Paso de satélite
+Aeropuerto
+Pantalla
+Aún no hay
+Fuentes de datos
+Población mundial (est.)
+Aviones en vuelo
+Satélites activos
+Cámaras públicas
+Noticias del mundo
+Jefe de Estado
