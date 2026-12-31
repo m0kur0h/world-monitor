@@ -67,6 +67,7 @@ You can change the display language on the Settings screen (設定). Translation
 | Ctrl+K | Search everything: countries, flights, satellites, airports, ships, cameras, TV channels, coins, AI models and screens |
 | ☆ (top right of the details panel) | Add to favorites |
 | Time machine | Replay up to one hour of the aircraft movement received since start, at 10x to 300x speed |
+| "Enlarge" / "Full screen" on TV | Show the video large in the centre / across the whole screen. Wheel zooms up to 12x, drag moves, double-click toggles full screen, Esc goes back. "Back" and "Next" switch between channels of the same country |
 | F11 | Full screen |
 
 ## Screens and data sources
@@ -76,7 +77,7 @@ You can change the display language on the Settings screen (設定). Translation
 | Overview | Key figures, earthquakes, world news | USGS, NHK, BBC, Google News | 3–5 min |
 | AI models | Overall ranking, rankings by field (chat, web development, image, video, search, documents), prices, context size | Epoch AI (CC BY), LMArena, OpenRouter | 3–6 h |
 | Politics | Heads of state and government, form of government, political news by country | Wikidata, Google News | 1 day / 15 min |
-| TV | Channels by country, live viewing, today's programmes | iptv-org, TVmaze | 1 day / 1 h |
+| TV | Channels by country, live viewing, enlarged and full-screen view, today's programmes | iptv-org, TVmaze | 1 day / 1 h |
 | Music | Search across songs, artists and radio, charts by country, continuous playback | iTunes Search, Apple Music RSS, Audius, Internet Archive, Radio Browser | On search / 1 h |
 | Population | World population counter, country ranking | World Bank | Estimated from statistics |
 | Weather | Temperature in each capital, air quality (AQI, PM2.5), UV, 48-hour and 7-day forecasts | Open-Meteo | 30 min–1 h |

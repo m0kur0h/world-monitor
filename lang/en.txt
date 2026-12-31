@@ -557,3 +557,6 @@ Earthquakes (USGS)
 Weather (Open-Meteo)
 Crypto (Binance)
 TV channels (iptv-org)
+Full screen
+Exit full screen
+Double-click for full screen, wheel to zoom

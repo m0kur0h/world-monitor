@@ -557,3 +557,6 @@ AIモデル順位 (Epoch AI)
 天気 (Open-Meteo)
 仮想通貨 (Binance)
 テレビ局 (iptv-org)
+全画面
+全画面を終了
+ダブルクリックで全画面・ホイールで拡大

@@ -260,7 +260,8 @@ static const Country* country() { return D.world->find(gIso); }
 
 // 放送局の再生。失敗したら登録されている次の配信元へ自動で切り替える
 static std::vector<std::string> gAlt; static std::wstring gAltTitle;
-static void playTv(const Channel& c) { gAlt.assign(c.urls.begin() + 1, c.urls.end()); gAltTitle = c.name; media::play(c.urls[0], c.name); }
+static std::string gTvUrl; static Zoom gTvZoom;
+static void playTv(const Channel& c) { gTvUrl = c.urls[0]; gTvZoom = {}; gAlt.assign(c.urls.begin() + 1, c.urls.end()); gAltTitle = c.name; media::play(c.urls[0], c.name); }
 static void tvFallback() {
     static double since = 0; auto s = media::state(); if (s != media::State::Loading) since = nowSec();
     bool stuck = s == media::State::Loading && nowSec() - since > 12;
@@ -534,11 +535,47 @@ static void drawPalette() {
     if (hit >= 0) { auto f = h[hit].go; gPal = false; f(); } else if (in.esc || (in.pressed && !hot(p))) gPal = false;
 }
 
+// ------------------------------------------------------------ テレビの拡大
+static int gTvBig = 0, gTvPrev = 0; static bool gTvOwnFull = false;      // 0 通常 1 中央に拡大 2 全画面
+static bool covered() { return gWall || gCamBig || gTvBig; }        // 地球の上を映像が覆っている
+static bool tvOn() { return media::state() != media::State::Idle && (media::hasVideo() || (!gAltTitle.empty() && media::title() == gAltTitle)); }
+static bool windowIsFull() { return !(GetWindowLongW(gWnd, GWL_STYLE) & WS_CAPTION); }
+static void windowFull(bool on) {
+    static WINDOWPLACEMENT p{ sizeof p }; DWORD st = GetWindowLongW(gWnd, GWL_STYLE); if (on == windowIsFull()) return;
+    if (on) { MONITORINFO mi{ sizeof mi }; GetWindowPlacement(gWnd, &p); GetMonitorInfoW(MonitorFromWindow(gWnd, MONITOR_DEFAULTTONEAREST), &mi); SetWindowLongW(gWnd, GWL_STYLE, st & ~WS_OVERLAPPEDWINDOW); SetWindowPos(gWnd, HWND_TOP, mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, SWP_FRAMECHANGED); }
+    else { SetWindowLongW(gWnd, GWL_STYLE, st | WS_OVERLAPPEDWINDOW); SetWindowPlacement(gWnd, &p); SetWindowPos(gWnd, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED); }
+}
+static void setTv(int m) {
+    if (m == gTvBig) return; if (m) gCamBig = gWall = false;
+    if (m == 2) { gTvPrev = gTvBig; if (!gShot && !windowIsFull()) { windowFull(true); gTvOwnFull = true; } SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED); }      // 視聴中は画面を消さない
+    else if (gTvBig == 2) { if (gTvOwnFull) windowFull(false); gTvOwnFull = false; SetThreadExecutionState(ES_CONTINUOUS); }
+    gTvBig = m; gTvZoom = {};
+}
+// 同じ国の、配信のある前後の局へ切り替える
+static void tvStep(int d) {
+    auto go = [&](const std::vector<Channel>& v) { int n = (int)v.size(), at = -1; for (int i = 0; i < n; i++) if (!v[i].urls.empty() && v[i].urls[0] == gTvUrl && v[i].name == gAltTitle) { at = i; break; } if (at < 0) return false; for (int k = 1; k < n; k++) { auto& c = v[((at + d * k) % n + n) % n]; if (!c.urls.empty()) { playTv(c); break; } } return true; };
+    auto i = D.tv->find(gIso); if (i != D.tv->end() && go(i->second)) return; for (auto& x : *D.tv) if (go(x.second)) return;
+}
+// 映像の上でホイール拡大、押したまま動かして移動
+static void zoomInput(Rect v, Zoom& z, bool over) {
+    static float lx, ly; static bool grab = false; if (!in.down) grab = false; else if (in.pressed) grab = over;
+    if (over && in.wheel) { float k = std::clamp(z.k * powf(1.18f, in.wheel), 1.f, 12.f), ux = (in.mx - v.x) / v.w - 0.5f, uy = (in.my - v.y) / v.h - 0.5f; z.cx += ux * (1 / z.k - 1 / k); z.cy += uy * (1 / z.k - 1 / k); z.k = k; }
+    if (grab && !in.pressed) { z.cx -= (in.mx - lx) / v.w / z.k; z.cy -= (in.my - ly) / v.h / z.k; } lx = in.mx; ly = in.my; float e = 0.5f / z.k; z.cx = std::clamp(z.cx, e, 1 - e); z.cy = std::clamp(z.cy, e, 1 - e);
+}
+static bool doubleClick(bool over) {
+    static double t = 0; static float x, y; if (!in.pressed) return false; if (!over) { t = 0; return false; }
+    double n = nowSec(); bool two = n - t < GetDoubleClickTime() / 1000.0 && fabsf(in.mx - x) < 6 && fabsf(in.my - y) < 6; t = two ? 0 : n; x = in.mx; y = in.my; return two;
+}
+
 // ------------------------------------------------------------ 右パネル
-static void drawMedia(Rect r) {
-    auto st = media::state(); fill(r, 0, 0.8f); Rect bar = r.cutBottom(30); float asp = 1; auto* t = media::frame(asp); if (t && st != media::State::Error) surface(r, t, asp);
+static void drawPicture(Rect r, Zoom z = {}) {
+    auto st = media::state(); float asp = 1; auto* t = media::frame(asp); if (t && st != media::State::Error) surface(r, t, asp, false, z);
     if (st == media::State::Error) text({ r.x + 10, r.y + r.h / 2 - 24, r.w - 20, 48 }, media::error(), Small, Red, Center, true); else if (st == media::State::Loading) text(r, TR(L"接続中") + std::wstring((size_t)(ui::time() * 3) % 4, L'.'), Small, Accent, Center);
     else if (!t && st == media::State::Playing) for (int i = 0; i < 40; i++) { float h = (0.15f + 0.85f * fabsf(sinf(ui::time() * (2 + i % 7) + i * 1.7f))) * r.h * 0.5f; fill({ r.x + 12 + (r.w - 24) * i / 40, r.y + r.h / 2 - h / 2, (r.w - 24) / 40 - 3, h }, Accent, 0.65f); }
+}
+static void drawMedia(Rect r) {
+    if (tvOn()) { Rect b = r.cutBottom(34); b.y += 6; b.h = 28; if (button({ b.x, b.y, b.w / 2 - 3, 28 }, gTvBig ? TR(L"拡大を閉じる") : TR(L"拡大表示"), gTvBig != 0, Green)) setTv(gTvBig ? 0 : 1); if (button({ b.x + b.w / 2 + 3, b.y, b.w / 2 - 3, 28 }, TR(L"全画面"))) setTv(2); }
+    fill(r, 0, 0.8f); Rect bar = r.cutBottom(30); if (gTvBig) text(r, TR(L"中央に拡大表示中"), Small, Dim, Center); else { drawPicture(r); if (tvOn() && clicked(r)) setTv(1); }
     bool qn = gQueue.size() > 1 && media::title() == trackTitle(gQueue[gQi]); if (qn) { if (iconButton({ bar.x + 4, bar.y + 3, 24, 24 }, L"\uE892")) playAt(gQi + gQueue.size() - 1); if (iconButton({ bar.x + 28, bar.y + 3, 24, 24 }, L"\uE893")) playAt(gQi + 1); } text({ bar.x + (qn ? 56 : 8), bar.y, bar.w - (qn ? 232 : 184), 30 }, media::title(), Small, White); float v = media::volume(); text({ bar.r() - 172, bar.y, 34, 30 }, TR(L"音量"), Tiny, Dim); static float vol; vol = v; if (slider({ bar.r() - 136, bar.y + 4, 66, 22 }, vol, 0, 1)) media::setVolume(vol); if (button({ bar.r() - 58, bar.y + 3, 54, 24 }, TR(L"停止"), false, Red)) media::stop(); stroke({ r.x, r.y, r.w, r.h + 30 }, Line);
 }
 // カメラ1台分。映像があれば自動で流し、つながらない間は静止画を出す
@@ -569,7 +606,7 @@ static void drawDetail(Rect r) {
         auto t = D.tv->find(c->iso2); kv(r, TR(L"テレビ局"), t == D.tv->end() ? L"--" : fmt(TR(L"%d 局"), (int)t->second.size())); Rect b = r.cutTop(30); b.y += 4; float bw = (b.w - 12) / 4; const int tb[] = { TPolitics, TTv, TMusic, TWeather }; for (int i = 0; i < 4; i++) if (button({ b.x + i * (bw + 4), b.y, bw, 26 }, kTabs[tb[i]], gTab == tb[i])) gTab = tb[i]; }
 }
 static void drawRight(Rect r) {
-    if (media::state() != media::State::Idle) { Rect m = r.cutTop(r.w * 0.5625f + 48); panel(m, TR(L"受信モニター"), L"LIVE"); m.cutTop(28); drawMedia(m.in(5)); r.cutTop(8); }
+    if (media::state() != media::State::Idle) { Rect m = r.cutTop(r.w * 0.5625f + (tvOn() ? 82 : 48)); panel(m, TR(L"受信モニター"), L"LIVE"); m.cutTop(28); drawMedia(m.in(5)); r.cutTop(8); }
     auto st = feeds::statuses(); float sh = std::min(r.h * 0.42f, st.size() * 19.f + 40); Rect s = r.cutBottom(sh); r.cutBottom(8); panel(r, TR(L"詳細"), gSel.kind ? L"" : TR(L"国")); Rect d = r; d.cutTop(34); d.x += 12; d.w -= 24; d.h -= 8; clip(d); drawDetail(d); unclip();
     if (gSel.kind) { bool fv = isFav(gSel); if (iconButton({ r.r() - 62, r.y + 5, 24, 24 }, fv ? L"\uE735" : L"\uE734", fv ? Amber : Dim)) { std::wstring n = gSel.kind == KAi ? W(gSel.id) : gSel.kind == KPlane ? [&] { auto* p = findPlane(gSel.id); return p && !p->callsign.empty() ? p->callsign : W(gSel.id); }() : nameOf(gSel); toggleFav(gSel, n.empty() ? W(gSel.id) : n); } if (iconButton({ r.r() - 34, r.y + 5, 24, 24 }, L"\uE8BB")) { gSel = {}; gFollow = false; } } int ok = 0; for (auto& x : st) ok += x.state == 1; panel(s, TR(L"通信リンク"), fmt(L"%d/%d", ok, (int)st.size())); s.cutTop(33); s.x += 12; s.w -= 24; s.h -= 5; static Scroll sc;
     list(s, sc, st.size(), 19, [&](size_t i, Rect w) { auto& x = st[i]; uint32_t c = x.state == 1 ? Green : x.state == 2 ? Red : Amber; circle(w.x + 5, w.y + 9.5f, 3, c, x.state == 1 ? 0.9f : 0.5f + 0.5f * sinf(ui::time() * 6)); text({ w.x + 16, w.y, 132, w.h }, x.name, Tiny, Text); text({ w.x + 150, w.y, w.w - 154, w.h }, i18n::trNote(x.note), Tiny, x.state == 2 ? Red : Dim, Right); });
@@ -577,11 +614,11 @@ static void drawRight(Rect r) {
 
 // ------------------------------------------------------------ 地球上のHUD
 static void drawGlobeHud() {
-    if (!gWall && !gCamBig) fill({ gView.x + 8, gView.y + 8, 282, 40 }, Bg, 0.7f);
-    Rect v = gView; bool over = v.has(in.mx, in.my) && !blocked(in.mx, in.my); static float sx = 0; sx = v.x + 14; if (!gWall && !gCamBig) {
+    if (!covered()) fill({ gView.x + 8, gView.y + 8, 282, 40 }, Bg, 0.7f);
+    Rect v = gView; bool over = v.has(in.mx, in.my) && !blocked(in.mx, in.my); static float sx = 0; sx = v.x + 14; if (!covered()) {
     bool near_ = gGlobe.alt < 0.02f; double km = gGlobe.eyeKm(); text({ sx, v.y + 10, 300, 18 }, near_ ? fmt(L"LAT %+09.5f  LON %+010.5f", gGlobe.lat, gGlobe.lon) : fmt(L"LAT %+07.3f   LON %+08.3f", gGlobe.lat, gGlobe.lon), Mono, White); text({ sx, v.y + 27, 340, 18 }, fmt(TR(L"視点の高さ %s   描画対象 %s"), (km < 10 ? commas(std::round(km * 1000)) + L" m" : commas(km) + L" km").c_str(), commas((double)gPts.size()).c_str()), Tiny, Text);
     { float bx = v.r() - 46, by = v.b() - 268; block({ bx, by, 34, 148 }); static const wchar_t* ic[] = { L"\uE710", L"\uE738", L"\uE809", L"\uE74A" }; for (int i = 0; i < 4; i++) { Rect b{ bx, by + i * 38, 34, 34 }; round(b, 8, Card, 0.9f); stroke(b, Line); if (iconButton(b, ic[i], White)) { if (i < 2) gZoomBy = i ? -2.f : 2.f; else if (i == 2) { gGlobe.tilt = gGlobe.tilt > 20 ? 0.f : 65.f; } else gGlobe.heading = 0; } } } }
-    if (gGlobe.alt < 0.9f && gGlobe.mode != 2 && !gReplay && !gWall && !gCamBig) {      // 画像の提供元と縮尺
+    if (gGlobe.alt < 0.9f && gGlobe.mode != 2 && !gReplay && !covered()) {      // 画像の提供元と縮尺
         double mpp = 0.7279 * gGlobe.alt * 6371000 / v.h, m = mpp * 110, p = pow(10, floor(log10(m))), n = m / p >= 5 ? 5 : m / p >= 2 ? 2 : 1; float w = (float)(n * p / mpp), y = v.b() - (gChase ? 162 : 113); line(v.x + 16, y, v.x + 16 + w, y, White, 0.9f, 2); line(v.x + 16, y - 5, v.x + 16, y, White, 0.9f, 2); line(v.x + 16 + w, y - 5, v.x + 16 + w, y, White, 0.9f, 2); text({ v.x + 20, y - 20, 120, 16 }, n * p < 1000 ? fmt(L"%.0f m", n * p) : fmt(L"%.0f km", n * p / 1000), Tiny, White);
         auto& t = gGlobe.tiles(); std::wstring s = TR(L"画像: ") + t.credit() + (gGlobe.alt < 0.02f ? TR(L" (撮影時期は場所により異なります)") : L""); float tw = textWidth(s, Tiny) + 12; Rect b{ std::max(v.x + 24 + w, v.r() - 60 - tw), y - 14, std::min(tw, v.w - w - 90), 17 }; if (!t.credit().empty()) { fill(b, Bg, 0.55f); text({ b.x + 6, b.y, b.w - 8, b.h }, s, Tiny, Text); }
         if (t.pending() > 3) text({ v.x + 16, y - 38, 260, 16 }, fmt(TR(L"高精細画像を受信中… 残り %d"), (int)t.pending()), Tiny, White);
@@ -614,16 +651,38 @@ static void drawWall() {
 }
 // 1台を大きく表示。ホイールで映像を拡大し、ドラッグで動かす
 static void drawCamBig() {
-    auto* c = findCam(gSel.id); if (gSel.kind != KCam || !c) { gCamBig = false; return; } static Zoom z; static std::string id; static float lx, ly; if (id != c->id) { id = c->id; z = {}; }
+    auto* c = findCam(gSel.id); if (gSel.kind != KCam || !c) { gCamBig = false; return; } static Zoom z; static std::string id; if (id != c->id) { id = c->id; z = {}; }
     Rect r = gView; r = r.in(12); r.h -= 107; panel(r, c->name, c->source); r.cutTop(34); Rect f = r.cutBottom(34), v = r.in(6); bool over = v.has(in.mx, in.my);
-    if (over && in.wheel) { float k = std::clamp(z.k * powf(1.18f, in.wheel), 1.f, 12.f), ux = (in.mx - v.x) / v.w - 0.5f, uy = (in.my - v.y) / v.h - 0.5f; z.cx += ux * (1 / z.k - 1 / k); z.cy += uy * (1 / z.k - 1 / k); z.k = k; } if (over && in.down && !in.pressed) { z.cx -= (in.mx - lx) / v.w / z.k; z.cy -= (in.my - ly) / v.h / z.k; } lx = in.mx; ly = in.my; float e = 0.5f / z.k; z.cx = std::clamp(z.cx, e, 1 - e); z.cy = std::clamp(z.cy, e, 1 - e);
+    zoomInput(v, z, over);
     camView(v, *c, false, z); auto& ix = camFilter(); auto step = [&](int d) { size_t n = ix.size(), at = 0; if (!n) return; for (size_t i = 0; i < n; i++) if ((*D.cams)[ix[i]].id == c->id) at = i; select({ KCam, (*D.cams)[ix[(at + n + d) % n]].id }, true); };
     text(f, z.k > 1.01f ? fmt(L"x%.1f", z.k) : TR(L"ホイールで拡大・ドラッグで移動"), Tiny, Dim, Center); if (button({ f.x + 8, f.y + 4, 80, 25 }, TR(L"◀ 前へ"))) step(-1); else if (button({ f.x + 94, f.y + 4, 80, 25 }, TR(L"次へ ▶"))) step(1); if (button({ f.r() - 88, f.y + 4, 80, 25 }, TR(L"閉じる"), false, Red)) gCamBig = false;
+}
+// テレビを地球の上に大きく表示
+static void drawTvBig() {
+    Rect r = gView; r = r.in(12); r.h -= 107; panel(r, media::title(), L"LIVE"); r.cutTop(34); Rect f = r.cutBottom(34), v = r.in(6); bool over = v.has(in.mx, in.my); fill(v, 0, 0.85f);
+    zoomInput(v, gTvZoom, over); drawPicture(v, gTvZoom); stroke(v, Line); bool dbl = doubleClick(over);
+    std::wstring h = gTvZoom.k > 1.01f ? fmt(L"x%.1f", gTvZoom.k) : TR(L"ダブルクリックで全画面・ホイールで拡大"); Rect m{ f.x + 180, f.y, f.w - 360, f.h }; if (textWidth(h, Tiny) < m.w) text(m, h, Tiny, Dim, Center);
+    if (button({ f.x + 8, f.y + 4, 80, 25 }, TR(L"◀ 前へ"))) tvStep(-1); else if (button({ f.x + 94, f.y + 4, 80, 25 }, TR(L"次へ ▶"))) tvStep(1);
+    if (button({ f.r() - 174, f.y + 4, 80, 25 }, TR(L"全画面"), false, Green) || dbl) setTv(2); else if (button({ f.r() - 88, f.y + 4, 80, 25 }, TR(L"閉じる"), false, Red)) setTv(0);
+}
+// 画面いっぱいに表示。操作バーは、マウスを止めると消える
+static void drawTvFull(Rect r) {
+    static double moved = 0; static float mx, my; static bool drawn = false; double now = nowSec(); if (fabsf(in.mx - mx) + fabsf(in.my - my) > 1 || in.down || in.wheel || !drawn) moved = now; mx = in.mx; my = in.my; drawn = true;
+    bool show = now - moved < 2.5; Rect bar{ r.x, r.b() - 56, r.w, 56 }; bool over = r.has(in.mx, in.my) && !(show && bar.has(in.mx, in.my)); rect(r, 0, 1); zoomInput(r, gTvZoom, over); drawPicture(r, gTvZoom); int to = doubleClick(over) ? gTvPrev : 2;
+    if (show) {
+        rect(bar, 0, 0.78f); float y = bar.y + 14; if (button({ bar.x + 16, y, 80, 28 }, TR(L"◀ 前へ"))) tvStep(-1); else if (button({ bar.x + 102, y, 80, 28 }, TR(L"次へ ▶"))) tvStep(1);
+        text({ bar.x + 198, bar.y, bar.w - 660, bar.h }, media::title() + (gTvZoom.k > 1.01f ? fmt(L"   x%.1f", gTvZoom.k) : L""), Title, White);
+        static float vol; vol = media::volume(); text({ bar.r() - 440, bar.y, 50, bar.h }, TR(L"音量"), Tiny, Dim, Right); if (slider({ bar.r() - 380, y + 3, 130, 22 }, vol, 0, 1)) media::setVolume(vol);
+        if (button({ bar.r() - 232, y, 130, 28 }, TR(L"全画面を終了"), false, Green)) to = gTvPrev; if (button({ bar.r() - 96, y, 80, 28 }, TR(L"停止"), false, Red)) media::stop();
+    } else { POINT p; if (GetCursorPos(&p) && WindowFromPoint(p) == gWnd) SetCursor(nullptr); }
+    if (to != 2) { drawn = false; setTv(to); }
 }
 
 // ------------------------------------------------------------ フレーム
 static void frameUi() {
     double now = nowSec(); Input real = in; if (gPal) { in = Input(); in.down = real.down; }        // 検索窓を開いている間は背後を操作しない
+    if (gTvBig && (!tvOn() || gCamBig || gWall)) setTv(0); if (gTvBig && in.esc && !ui::typing()) setTv(gTvBig == 2 ? gTvPrev : 0);
+    if (gTvBig == 2) { Rect all{ 0, 0, gW, gH }; block(all); drawTvFull(all); media::liveTick(); drawToasts(); if (gPal) { in = real; drawPalette(); } return; }
     Rect full{ 0, 0, gW, gH }, r = full, top = r.cutTop(kTop); block(top); rect(top, Bg, 0.97f); line(0, kTop - .5f, gW, kTop - .5f, Line); round({ 14, 11, 26, 26 }, 8, Accent); text({ 14, 11, 26, 26 }, L"\uE909", Icon, White, Center); text({ 48, 0, 130, kTop }, L"WORLD MONITOR", Title, White); float x = kNav + 14; auto stat = [&](const wchar_t* k, const std::wstring& v, uint32_t c, float w) { text({ x, 7, w - 8, 15 }, k, Tiny, Dim); text({ x, 21, w - 6, 20 }, v, Title, c); x += w; };
     stat(TR(L"世界人口"), D.world->total.pop ? commas(D.world->total.popNow(now)) : L"---", Text, 122); for (size_t i = 0; i < 3 && i < D.coins->size(); i++) { auto& c = (*D.coins)[i]; stat(W(c.sym).c_str(), c.price ? money(c.price) + fmt(L" %+.1f%%", c.pct) : L"---", c.pct < 0 ? Red : Green, 142); } if (feeds::usdJpy > 0) stat(L"USD/JPY", fmt(L"%.2f", feeds::usdJpy.load()), Text, 72);
     float tx = gW - 300; text({ tx, 7, 136, 15 }, L"UTC", Tiny, Dim, Right); text({ tx, 21, 136, 20 }, clockText(now, false, true), Small, Text, Right); text({ gW - 156, 7, 142, 15 }, TR(L"現地時刻"), Tiny, Dim, Right); text({ gW - 156, 21, 142, 20 }, clockText(now, true, true), Small, White, Right);
@@ -632,7 +691,7 @@ static void frameUi() {
     Rect tick = r.cutBottom(kTick); block(tick); rect(tick, Bg, 0.97f); line(0, tick.y + .5f, gW, tick.y + .5f, Line); static std::shared_ptr<const std::vector<News>> src; static std::wstring tape; static float tw = 0; if (src != D.news) { src = D.news; tape.clear(); for (size_t i = 0; i < src->size() && i < 18; i++) tape += L"●  " + (*src)[i].title + L"  [" + (*src)[i].source + L"]        "; tw = textWidth(tape, Small); }
     if (tw > 0) { float o = (float)std::fmod(ui::time() * 45.0, (double)tw); clip({ kNav, tick.y, gW - kNav, kTick }); for (float p = kNav + 8 - o; p < gW; p += tw) text({ p, tick.y, tw, kTick }, tape, Small, Dim); unclip(); } text({ 16, tick.y, kNav - 24, kTick }, TR(L"最新ニュース"), Tiny, White);
     Rect nav = r.cutLeft(kNav); block(nav); rect(nav, Bg, 0.95f); line(nav.r() - .5f, nav.y, nav.r() - .5f, nav.b(), Line); float nh = std::min(41.f, (nav.h - 12) / (float)TabCount); for (int i = 0; i < TabCount; i++) { Rect b{ nav.x + 8, nav.y + 6 + i * nh, kNav - 16, nh - 3 }; bool on = gTab == i, h = hot(b); if (on) fill(b, Accent, 0.16f); else if (h) fill(b, Raise); text({ b.x + 6, b.y, 24, b.h }, kIcons[i], Icon, on ? Accent : h ? White : Dim, Center); text({ b.x + 38, b.y, b.w - 42, b.h }, kTabs[i], Small, on || h ? White : Text); if (clicked(b)) goTab(i); }
-    r = r.in(8); float side = std::clamp(gW * 0.235f, 320.f, 420.f); Rect left = r.cutLeft(side), right = r.cutRight(std::min(side, 372.f)); drawGlobeHud(); if (gCamBig) drawCamBig(); else if (gWall) drawWall(); media::liveTick();
+    r = r.in(8); float side = std::clamp(gW * 0.235f, 320.f, 420.f); Rect left = r.cutLeft(side), right = r.cutRight(std::min(side, 372.f)); drawGlobeHud(); if (gTvBig) drawTvBig(); else if (gCamBig) drawCamBig(); else if (gWall) drawWall(); media::liveTick();
     panel(left, kTabs[gTab], L""); left.cutTop(36); left.x += 13; left.w -= 26; left.h -= 12; static void (*const f[TabCount])(Rect) = { tabOverview, tabAi, tabPolitics, tabTv, tabMusic, tabPeople, tabWeather, tabCrypto, tabPlanes, tabSats, tabShips, tabCams, tabHazard, tabSpace, tabCyber, tabSocial, tabAlerts, tabSettings }; f[gTab](left); drawRight(right); drawToasts();
     if (gPal) { in = real; drawPalette(); } if (gFx) scanlines(full);
     if (!gFx) { float a = std::clamp((1.4f - ui::time()) * 1.6f, 0.f, 1.f); if (a > 0) { rect(full, 0, a); round({ gW / 2 - 28, gH / 2 - 60, 56, 56 }, 16, Accent, a); text({ gW / 2 - 28, gH / 2 - 60, 56, 56 }, L"\uE909", IconBig, White, Center, false, a); text({ gW / 2 - 200, gH / 2 + 8, 400, 30 }, L"WORLD MONITOR", Head, White, Center, false, a); } }
@@ -686,7 +745,7 @@ static LRESULT CALLBACK wndProc(HWND h, UINT m, WPARAM w, LPARAM l) {
     case WM_CAPTURECHANGED: in.down = in.rdown = false; return 0;
     case WM_MOUSEWHEEL: in.wheel += GET_WHEEL_DELTA_WPARAM(w) / 120.f; return 0;
     case WM_CHAR: if (w == 8) in.back = true; else if (w == 13) in.enter = true; else if (w == 27) in.esc = true; else if (w == 22) in.paste = true; else if (w >= 32) in.chars += (wchar_t)w; return 0;
-    case WM_KEYDOWN: if (w == VK_UP) in.nav--; else if (w == VK_DOWN) in.nav++; else if (w == 'K' && GetKeyState(VK_CONTROL) < 0) { gPal = !gPal; gPalQ.clear(); if (gPal) ui::focus("pal"); } else if (w == VK_F11) { static WINDOWPLACEMENT p{ sizeof p }; DWORD st = GetWindowLongW(h, GWL_STYLE); if (st & WS_OVERLAPPEDWINDOW) { MONITORINFO mi{ sizeof mi }; GetWindowPlacement(h, &p); GetMonitorInfoW(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST), &mi); SetWindowLongW(h, GWL_STYLE, st & ~WS_OVERLAPPEDWINDOW); SetWindowPos(h, HWND_TOP, mi.rcMonitor.left, mi.rcMonitor.top, mi.rcMonitor.right - mi.rcMonitor.left, mi.rcMonitor.bottom - mi.rcMonitor.top, SWP_FRAMECHANGED); } else { SetWindowLongW(h, GWL_STYLE, st | WS_OVERLAPPEDWINDOW); SetWindowPlacement(h, &p); SetWindowPos(h, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED); } } return 0;
+    case WM_KEYDOWN: if (w == VK_UP) in.nav--; else if (w == VK_DOWN) in.nav++; else if (w == 'K' && GetKeyState(VK_CONTROL) < 0) { gPal = !gPal; gPalQ.clear(); if (gPal) ui::focus("pal"); } else if (w == VK_F11) windowFull(!windowIsFull()); return 0;
     case WM_SIZE: if (w != SIZE_MINIMIZED) gResize = true; return 0;
     case WM_DPICHANGED: { gDpi = (float)HIWORD(w); RECT* r = (RECT*)l; SetWindowPos(h, nullptr, r->left, r->top, r->right - r->left, r->bottom - r->top, SWP_NOZORDER | SWP_NOACTIVATE); return 0; }
     case WM_GETMINMAXINFO: ((MINMAXINFO*)l)->ptMinTrackSize = { (LONG)(1240 * gDpi / 96), (LONG)(720 * gDpi / 96) }; return 0;
@@ -724,7 +783,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
         }
         D.sync(); updateMotion(); recordTape(); tickRules(); tvFallback(); autoNext(); updateView(); gGlobe.syncTextures(); gGlobe.updateCamera(vr); buildScene(); if (!picked && arg.count(L"pick") && nowSec() - t0 > wait * 0.5) { picked = true; std::string s = U8(arg[L"pick"]); size_t c = s.find(':'); std::string id = s.substr(c + 1); int kd = atoi(s.c_str()); if (id == "first" && kd == KPlane) { float best = 1e9f; for (auto& p : *D.planes) { float d = hypotf(p.lat - gGlobe.lat, p.lon - gGlobe.lon); if (!p.ground && p.speed > 150 && p.alt > 3000 && p.callsign.size() > 4 && nowSec() - p.t < 400 && d < best) { best = d; id = p.hex; } } } if (id == "first" && kd == KCam) { auto& ix = camFilter(); if (!ix.empty()) id = (*D.cams)[ix[0]].id; } select({ kd, id }, true); if (arg.count(L"chase")) { gChase = true; gFAlt = 0.0035f; } if (kd == KCam) if (auto* q = findCam(id); q && !q->stream.empty() && arg.count(L"video")) media::play(q->stream, q->name); }
         if (!picked && arg.count(L"tvtest") && !D.tv->empty()) { picked = true; auto i = D.tv->find(gIso); if (i != D.tv->end()) { int k = _wtoi(arg[L"tvtest"].c_str()); if (k < (int)i->second.size() && !i->second[k].urls.empty()) playTv(i->second[k]); } }
-        gGlobe.render(bb.Get(), vr, gPts, gLines); ui::begin(bb.Get(), gDpi); frameUi(); ui::end(); frames++; work += nowSec() - f0;
+        if (gTvBig != 2) gGlobe.render(bb.Get(), vr, gPts, gLines); ui::begin(bb.Get(), gDpi); frameUi(); ui::end(); frames++; work += nowSec() - f0;
         if (!snap.empty()) { saveShot(bb.Get(), snap); snap.clear(); }
         if (shot && nowSec() - t0 > wait) { bool ok = saveShot(bb.Get(), arg[L"shot"]); std::ostringstream o; o << "tiles=" << gGlobe.tiles().drawn() << " z=" << gGlobe.tiles().finest() << " pending=" << gGlobe.tiles().pending() << " alt_m=" << gGlobe.eyeKm() * 1000 << " cams=" << D.cams->size() << [] { std::map<std::wstring, int> n; int c[3] = {}; for (auto& x : *D.cams) { int k = x.stream.empty() ? 2 : x.clip() ? 1 : 0; c[k]++; n[x.source + (k == 0 ? L":live" : k == 1 ? L":clip" : L":still")]++; } std::ostringstream o; o << "(" << c[0] << "/" << c[1] << "/" << c[2]; for (auto& x : n) o << "; " << U8(x.first) << " " << x.second; o << ")"; return o.str(); }() << " live_open=" << media::liveStats().open << " live_playing=" << media::liveStats().playing << " wall_page=" << gWallPage << " ok=" << ok << " fps=" << frames / (nowSec() - t0) << " cpu_ms=" << work / frames * 1000 << " points=" << gPts.size() << " live=" << feeds::planeStats().live << "/" << feeds::planeStats().total << " fix_s=" << feeds::planeStats().fixesPerSec << [&] { std::vector<double> in, all; double now = nowSec(); float rad = (float)(acos(1 / (1 + gGlobe.alt)) / kDeg); rad = std::min(rad, gGlobe.alt * 30 + 1); for (auto& p : *D.planes) { if (p.ground) continue; double g = now - p.t; all.push_back(g); if (hypotf(p.lat - gGlobe.lat, (p.lon - gGlobe.lon) * cosf(gGlobe.lat * (float)kDeg)) < rad) in.push_back(g); } std::ostringstream o; for (auto* v : { &in, &all }) { std::sort(v->begin(), v->end()); o << (v == &in ? " view" : " world") << "[n=" << v->size(); if (!v->empty()) o << " med=" << (*v)[v->size() / 2] << " p90=" << (*v)[v->size() * 9 / 10]; o << "]"; } return o.str(); }() << " track[" << gTrackStat.id << "] fixes=" << gTrackStat.fixes << " mean_gap=" << (gTrackStat.fixes ? (gTrackStat.last - gTrackStat.first) / gTrackStat.fixes : 0) << " max_gap=" << gTrackStat.maxGap << " max_step_km=" << gTrackStat.maxStep << " tape=" << gTape.size() << " fired=" << gFired.size() << " lang=" << i18n::code() << ":" << i18n::progress().have << "/" << i18n::progress().total << " media=" << (int)media::state() << " title=" << U8(media::title()) << " video=" << media::hasVideo() << "\n"; for (auto& s : feeds::statuses()) o << s.state << "\t" << U8(s.name) << "\t" << U8(s.note) << "\n"; writeFile(arg[L"shot"] + L".txt", o.str()); ExitProcess(ok ? 0 : 1); }
         hr = gSwap->Present(1, 0); if (hr == DXGI_ERROR_DEVICE_REMOVED || hr == DXGI_ERROR_DEVICE_RESET) return fail(TR(L"グラフィックデバイスが切断されました。アプリを再起動してください。")); if (hr == DXGI_STATUS_OCCLUDED) Sleep(30);
