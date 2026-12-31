@@ -178,7 +178,7 @@ Private accounts, direct messages and servers you have not joined cannot be read
 ## Limitations
 
 - **Leaders**: where Wikidata is out of date, a predecessor is shown (Nepal, for example). Use the year of taking office as a guide.
-- **Aircraft**: over oceans and other places without receivers, aircraft are missing or shown at estimated positions. OpenSky's anonymous quota is roughly 100 requests a day (about 8 hours); after that the app continues with adsb.fi and adsb.lol only until the next day. Routes are looked up from the flight number and can be wrong.
+- **Aircraft**: over oceans and other places without receivers, aircraft are missing or shown at estimated positions. OpenSky's anonymous quota is roughly 100 requests a day (about 8 hours); after that the app continues with adsb.fi and adsb.lol only until the next day. Routes are looked up from the flight number and can be wrong. If an aircraft is far off the route found, the route is not shown.
 - **Ships**: only the area around the Baltic Sea, where the data is free.
 - **Earthquake early warnings and tsunami**: the app checks every 10 seconds, so it is slower than real warning systems. Do not use it to decide whether to evacuate; follow the official authorities.
 - **Satellites**: positions are computed from public orbital elements. High orbits, such as navigation and geostationary satellites, use a simplified model and are less accurate.

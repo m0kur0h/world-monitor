@@ -74,6 +74,13 @@ int main(int argc, char** argv) {
     // MJPEG: 分割して届いても1枚ずつ取り出し、たまっていれば最新だけを使う
     std::string mb = "--b\r\n\r\n\xFF\xD8\xFF" "AA", jp; CHECK(media::jpegCut(mb, jp) == 0 && mb.size() == 5); mb += "BB\xFF\xD9--b\xFF\xD8\xFF" "CC\xFF\xD9\xFF"; CHECK(media::jpegCut(mb, jp) == 2 && jp == "\xFF\xD8\xFF" "CC\xFF\xD9"); mb = "garbage"; CHECK(media::jpegCut(mb, jp) == 0 && mb.size() == 2);
     CHECK(feeds::resolveStream("https://a/b.m3u8") == "https://a/b.m3u8" && feeds::resolveStream("cars:broken").empty()); Cam cm; cm.stream = "https://x/a.mp4"; CHECK(cm.clip()); cm.stream = "mjpeg+https://x"; CHECK(!cm.clip());
+    // 路線の照合: 経路上・極回りの大回り・空港付近の待機は正しい便、別の大陸や逆方向は別の便
+    auto rt = [](float a, float b, float c, float d) { Route o; o.known = true; o.from.lat = a; o.from.lon = b; o.to.lat = c; o.to.lon = d; return o; };
+    CHECK(nearly(feeds::groundKm(35.5523, 139.7798, 33.5859, 130.4507), 882, 10)); CHECK(feeds::groundKm(10, 20, 10, 20) < 0.01); CHECK(nearly(feeds::groundKm(0, 179, 0, -179), 222.4, 1));
+    Route sfb = rt(28.7776f, -81.2375f, 39.8719f, -75.2411f), fuk = rt(35.5523f, 139.7798f, 33.5859f, 130.4507f), hel = rt(35.7647f, 140.3864f, 60.3172f, 24.9633f), sfo = rt(35.5523f, 139.7798f, 37.6188f, -122.375f);
+    CHECK(!feeds::routeFits(sfb, 35.2641, 139.4927)); CHECK(feeds::routeFits(sfb, 34, -79)); CHECK(feeds::routeFits(fuk, 35.5974, 138.726)); CHECK(feeds::routeFits(fuk, 34.9, 140.9)); CHECK(!feeds::routeFits(fuk, 43, 141.3));
+    CHECK(feeds::routeFits(hel, 66, -169)); CHECK(feeds::routeFits(hel, 89, 0)); CHECK(!feeds::routeFits(hel, -33.9, 151.2)); CHECK(feeds::routeFits(sfo, 48, 180)); CHECK(feeds::routeFits(sfo, 48, -179.9)); CHECK(!feeds::routeFits(sfo, 51.5, -0.1));
+    CHECK(feeds::routeFits(fuk, fuk.from.lat, fuk.from.lon) && feeds::routeFits(fuk, fuk.to.lat, fuk.to.lon)); CHECK(!feeds::routeFits(Route{}, 0, 0));
     printf("%d/%d passed\n", total - fails, total);
     return fails != 0;
 }

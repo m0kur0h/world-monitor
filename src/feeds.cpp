@@ -402,6 +402,16 @@ static void planeWorker(const wchar_t* name, const char* url, double period, boo
     }
 }
 
+double groundKm(double la1, double lo1, double la2, double lo2) {
+    return acos(std::clamp(sin(la1 * kDeg) * sin(la2 * kDeg) + cos(la1 * kDeg) * cos(la2 * kDeg) * cos((lo1 - lo2) * kDeg), -1.0, 1.0)) * kEarthKm;
+}
+// 現在地を経由した距離が、直行距離の1.6倍+300kmを超えたら別の便とみなす。
+// 空域の閉鎖による大回り(東京〜ヘルシンキの北極経由で約1.4倍)や、空港周辺の迂回・待機は許す
+bool routeFits(const Route& r, double lat, double lon) {
+    if (!r.known) return false;
+    double via = groundKm(r.from.lat, r.from.lon, lat, lon) + groundKm(lat, lon, r.to.lat, r.to.lon);
+    return via <= groundKm(r.from.lat, r.from.lon, r.to.lat, r.to.lon) * 1.6 + 300;
+}
 std::shared_ptr<const Route> route(const std::string& cs, bool& busy) {
     static Lazy<Route> z; if (cs.empty()) { busy = false; return nullptr; }
     auto r = z.get(cs, 6 * 3600, [cs](Route& o) {

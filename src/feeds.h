@@ -121,6 +121,8 @@ void setPlaneFocus(bool on, float lat, float lon, float radiusDeg, const std::st
 struct PlaneStats { int total = 0, live = 0; float fixesPerSec = 0; };     // live = 15秒以内に実測
 PlaneStats planeStats();
 std::shared_ptr<const Route> route(const std::string& callsign, bool& busy);
+double groundKm(double lat1, double lon1, double lat2, double lon2);
+bool routeFits(const Route& r, double lat, double lon);     // 便名から引いた路線が、機体の現在地と矛盾しないか
 std::shared_ptr<const Photo> photo(const std::string& hex, bool& busy);
 std::shared_ptr<const std::vector<Pass>> passes(const Sat& s, const Country& c, bool& busy);
 std::vector<Pass> computePasses(const Sgp4& o, double lat, double lon, double from, double hours);
