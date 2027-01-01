@@ -42,8 +42,9 @@ bool crack(std::string url, std::wstring& host, std::wstring& path, INTERNET_POR
 }
 }
 
+static bool offline() { static const bool off = GetEnvironmentVariableW(L"WM_OFFLINE", nullptr, 0) > 0; return off; }      // 動作確認用: 通信が切れた状態
 static HttpResult request(const std::string& url, const std::string& extra, int timeoutMs, bool compressed) {
-    HttpResult r;
+    HttpResult r; if (offline()) { r.error = ERROR_WINHTTP_CANNOT_CONNECT; return r; }
     std::wstring host, path; INTERNET_PORT port; bool tls;
     if (!crack(url, host, path, port, tls)) return r;
     Handle con(WinHttpConnect(session(), host.c_str(), port, 0));
@@ -84,7 +85,7 @@ HttpResult httpGet(const std::string& url, const std::string& extra, int timeout
 }
 
 int httpStream(const std::string& url, const std::function<bool(const char*, size_t)>& onData) {
-    std::wstring host, path; INTERNET_PORT port; bool tls; if (!crack(url, host, path, port, tls)) return 0;
+    std::wstring host, path; INTERNET_PORT port; bool tls; if (offline() || !crack(url, host, path, port, tls)) return 0;
     Handle con(WinHttpConnect(session(), host.c_str(), port, 0)); if (!con) return 0;
     Handle req(WinHttpOpenRequest(con, L"GET", path.c_str(), nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, tls ? WINHTTP_FLAG_SECURE : 0)); if (!req) return 0;
     WinHttpSetTimeouts(req, 10000, 10000, 15000, 15000); DWORD off = 0; WinHttpSetOption(req, WINHTTP_OPTION_DECOMPRESSION, &off, sizeof off);
@@ -104,7 +105,7 @@ bool cachedGet(const std::string& url, const std::string& file, double maxAge, s
 
 bool webSocketRun(const std::string& url, const std::function<void(const std::string&)>& onText) {
     std::wstring host, path; INTERNET_PORT port; bool tls;
-    if (!crack(url, host, path, port, tls)) return false;
+    if (offline() || !crack(url, host, path, port, tls)) return false;
     // WebSocketへの昇格はHTTP/1.1が必要なので専用セッションを使う
     Handle ses(WinHttpOpen(L"WorldMonitor/1.0", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, nullptr, nullptr, 0));
     Handle con(WinHttpConnect(ses, host.c_str(), port, 0));

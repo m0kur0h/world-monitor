@@ -1,7 +1,5 @@
-#include "feeds.h"
+#include "feeds_util.h"
 #include "i18n.h"
-#include "json.h"
-#include "net.h"
 #include <condition_variable>
 #include <dpapi.h>
 #include <future>
@@ -31,7 +29,7 @@ Snap<std::map<std::string, std::vector<Channel>>> tv;
 Snap<Social> social;
 std::atomic<double> usdJpy{ 0 };
 Snap<std::vector<Airport>> airports; Snap<std::vector<Ship>> ships; Snap<std::vector<JpQuake>> jpQuakes; Snap<std::vector<Hazard>> hazards; Snap<Warning> warning; Snap<SpaceWx> spaceWx;
-Snap<std::vector<Launch>> launches; Snap<std::vector<Vuln>> vulns; Snap<std::vector<Cable>> cables; Snap<std::vector<int>> fearGreed; Snap<double> radarTime; Snap<std::vector<AiModel>> aiModels; Snap<std::map<std::string, Air>> air; std::atomic<bool> radarWanted{ false }, shipsWanted{ false }, auroraWanted{ false }; Snap<std::vector<Aurora>> aurora;
+Snap<std::vector<Launch>> launches; Snap<std::vector<Vuln>> vulns; Snap<std::vector<Cable>> cables; Snap<std::vector<int>> fearGreed; Snap<double> radarTime; Snap<std::vector<AiModel>> aiModels; Snap<std::map<std::string, Air>> air; std::atomic<bool> radarWanted{ false }, shipsWanted{ false }, auroraWanted{ false }, spaceWanted{ false }; Snap<std::vector<Aurora>> aurora; Snap<solar::Ephem> ephem; Snap<std::shared_ptr<Texture>> texBody[kBodyTex];
 Snap<std::shared_ptr<Texture>> texDay, texNight, texLive, texRain;
 Snap<std::shared_ptr<std::vector<float>>> texHeight;
 Snap<std::shared_ptr<Patch>> texPatch;
@@ -50,7 +48,7 @@ std::vector<Status> statuses() { std::lock_guard<std::mutex> l(gStatM); return g
 
 static std::atomic<int> gLang{ 0 };
 void languageChanged() { gLang++; }
-static void loop(const wchar_t* name, double everySec, std::function<bool(std::wstring&)> f, bool lang = false) {
+void loop(const wchar_t* name, double everySec, std::function<bool(std::wstring&)> f, bool lang) {
     { std::lock_guard<std::mutex> l(gStatM); gStat.push_back({ name, L"接続中…", 0, 0 }); }
     std::thread([=] {
         CoInitializeEx(nullptr, COINIT_MULTITHREADED);
@@ -63,12 +61,17 @@ static void loop(const wchar_t* name, double everySec, std::function<bool(std::w
         }
     }).detach();
 }
-static bool getJson(const std::string& url, Json& j, int* status = nullptr, const std::string& hdr = "") {
+bool getJson(const std::string& url, Json& j, int* status, const std::string& hdr) {
     HttpResult r = httpGet(url, hdr);
     if (status) *status = r.status;
     return r.ok() && Json::parse(r.body, j);
 }
-static bool cachedJson(const std::string& url, const std::string& file, double age, Json& j) {
+std::wstring netNote(int status) { return status ? rawFmt(L"HTTP %d", status) : std::wstring(L"通信できません"); }
+bool keptGet(const std::string& url, const std::string& file, std::string& out, bool& old, int* status) {
+    HttpResult r = httpGet(url); if (status) *status = r.status; std::wstring path = dataDir() + L"\\cache\\" + W(file); old = !(r.ok() && !r.body.empty()); if (!old) { out = std::move(r.body); writeFile(path, out); return true; } return readFile(path, out) && !out.empty();
+}
+bool keptJson(const std::string& url, const std::string& file, Json& j, bool& old, int* status) { std::string b; return keptGet(url, file, b, old, status) && Json::parse(b, j); }
+bool cachedJson(const std::string& url, const std::string& file, double age, Json& j) {
     std::string b; return cachedGet(url, file, age, b) && Json::parse(b, j);
 }
 
@@ -280,12 +283,12 @@ static bool loadNews(std::wstring& note) {
     std::vector<S> src = { { "https://www.nhk.or.jp/rss/news/cat4.xml", L"NHK 政治" }, { "https://www.nhk.or.jp/rss/news/cat6.xml", L"NHK 国際" },
         { "https://feeds.bbci.co.uk/news/world/rss.xml", L"BBC World" }, { gnews(L"国際 政治 when:1d"), L"Google News" } };
     if (i18n::code() != "ja") src = { { "https://news.google.com/rss/headlines/section/topic/WORLD?" + gnewsLocale(), L"Google News" }, { "https://feeds.bbci.co.uk/news/world/rss.xml", L"BBC World" } };
-    std::vector<std::future<std::vector<News>>> f;
-    for (auto& s : src) f.push_back(std::async(std::launch::async, [s] { auto r = httpGet(s.url); return r.ok() ? parseRss(r.body, s.name) : std::vector<News>(); }));
+    std::vector<std::future<std::vector<News>>> f; std::atomic<int> live{ 0 }; int no = 0;
+    for (auto& s : src) f.push_back(std::async(std::launch::async, [&live, s, file = "news_" + i18n::code() + std::to_string(no++) + ".xml"] { std::string b; bool old; if (!keptGet(s.url, file, b, old)) return std::vector<News>(); live += !old; return parseRss(b, s.name); }));
     std::vector<News> all; int ok = 0;
     for (auto& x : f) { auto v = x.get(); ok += !v.empty(); if (v.size() > 40) v.resize(40); all.insert(all.end(), v.begin(), v.end()); }
     if (all.empty()) { note = L"取得失敗"; return false; }
-    std::sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.time > b.time; });
+    std::sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.time > b.time; }); if (!live) { note = kOld; worldNews.set(std::move(all)); return false; }
     note = rawFmt(L"%d 件 / %d 媒体", (int)all.size(), ok);
     scanNews(all);
     worldNews.set(std::move(all));
@@ -333,7 +336,7 @@ static bool loadOpenSky(std::wstring& note) {       // 全体像の把握用。�
     Json j; int st = 0; std::string b; std::wstring file = dataDir() + L"\\cache\\opensky.json";
     bool have = fileAge(file) < 240 && readFile(file, b) && Json::parse(b, j);      // 再起動で無料枠を浪費しない
     if (!have) { HttpResult h = httpGet("https://opensky-network.org/api/states/all"); st = h.status; j = Json(); have = h.ok() && Json::parse(h.body, j); if (have) writeFile(file, h.body); }
-    if (!have) { note = st == 429 ? L"本日の無料枠を使い切りました" : fmt(L"HTTP %d", st); return false; }
+    if (!have) { note = st == 429 ? L"本日の無料枠を使い切りました" : netNote(st); return false; }
     int n = 0;
     { std::lock_guard<std::mutex> l(gPlaneM);
       for (auto& s : j["states"].a) {
@@ -595,19 +598,19 @@ static bool loadCams(std::wstring& note) {
 
 // ---------------------------------------------------------------- 地震・天気
 static bool loadQuakes(std::wstring& note) {
-    Json j; int st;
-    if (!getJson("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson", j, &st)) { note = rawFmt(L"HTTP %d", st); return false; }
+    Json j; int st; bool old;
+    if (!keptJson("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson", "quakes.json", j, old, &st)) { note = netNote(st); return false; }
     std::vector<Quake> v;
     for (auto& f : j["features"].a) { auto& p = f["properties"]; auto& c = f["geometry"]["coordinates"];
         v.push_back({ W(p["place"].s), (float)c[(size_t)1].num(), (float)c[(size_t)0].num(), (float)c[(size_t)2].num(), (float)p["mag"].num(), p["time"].num() / 1000, p["url"].s }); }
-    note = rawFmt(L"24時間 %d 件", (int)v.size()); quakes.set(std::move(v));
-    return true;
+    note = rawFmt(L"24時間 %d 件", (int)v.size()); quakes.set(std::move(v)); if (old) note = kOld;
+    return !old;
 }
 static bool loadWeather(std::wstring& note) {
     std::shared_ptr<const World> w;
     for (int i = 0; i < 240 && (w = world.get())->list.empty(); i++) Sleep(250);
     if (w->list.empty()) { note = L"国データ待ち"; return false; }
-    std::map<std::string, Weather> m; const size_t step = 90; int st = 0;
+    std::map<std::string, Weather> m; const size_t step = 90; int st = 0; bool old = false;
     for (size_t b = 0; b < w->list.size(); b += step) {
         std::string la, lo; size_t e = std::min(w->list.size(), b + step); char t[32];
         for (size_t i = b; i < e; i++) { sprintf_s(t, "%s%.3f", i > b ? "," : "", w->list[i].lat); la += t; sprintf_s(t, "%s%.3f", i > b ? "," : "", w->list[i].lon); lo += t; }
@@ -615,13 +618,14 @@ static bool loadWeather(std::wstring& note) {
         std::wstring path = dataDir() + L"\\cache\\weather_" + std::to_wstring(b) + L".json";
         if (fileAge(path) < 1500 && readFile(path, raw) && Json::parse(raw, j)) {}
         else if (HttpResult h = httpGet("https://api.open-meteo.com/v1/forecast?latitude=" + la + "&longitude=" + lo + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"); st = h.status, h.ok() && Json::parse(h.body, j)) writeFile(path, h.body);
+        else if (raw.clear(), j = Json(), readFile(path, raw) && Json::parse(raw, j)) old = true;
         else continue;
         for (size_t i = b; i < e; i++) { auto& c = j[i - b]["current"]; if (c["temperature_2m"].isNull()) continue;
             m[w->list[i].iso2] = { (float)c["temperature_2m"].num(), (float)c["relative_humidity_2m"].num(), (float)c["wind_speed_10m"].num(), (int)c["weather_code"].num() }; }
     }
-    if (m.empty()) { note = rawFmt(L"HTTP %d", st); return false; }
-    note = rawFmt(L"%d / %d 都市", (int)m.size(), (int)w->list.size()); bool all = m.size() * 10 > w->list.size() * 9; weather.set(std::move(m));
-    return all;
+    if (m.empty()) { note = netNote(st); return false; }
+    note = rawFmt(L"%d / %d 都市", (int)m.size(), (int)w->list.size()); bool all = m.size() * 10 > w->list.size() * 9; weather.set(std::move(m)); if (old) note = kOld;
+    return all && !old;
 }
 std::shared_ptr<const Forecast> forecast(const Country& c, bool& busy) {
     static Lazy<Forecast> z; char u[400];
@@ -662,7 +666,7 @@ static bool loadCoins(std::wstring& note) {
     std::string list;
     for (auto& d : kCoins) list += std::string(list.empty() ? "" : ",") + "\"" + d.sym + "USDT\"";
     Json j; int st;
-    if (!getJson("https://data-api.binance.vision/api/v3/ticker/24hr?symbols=" + urlEncode("[" + list + "]"), j, &st)) { note = rawFmt(L"HTTP %d", st); return false; }
+    if (!getJson("https://data-api.binance.vision/api/v3/ticker/24hr?symbols=" + urlEncode("[" + list + "]"), j, &st)) { note = netNote(st); return false; }
     for (auto& x : j.a) updateCoin(x["symbol"].s, x["lastPrice"].num(), x["priceChangePercent"].num(), x["highPrice"].num(), x["lowPrice"].num(), x["quoteVolume"].num());
     std::vector<std::future<void>> f; std::atomic<int> next{ 0 };
     for (int t = 0; t < 4; t++) f.push_back(std::async(std::launch::async, [&] {
@@ -820,7 +824,9 @@ std::shared_ptr<const std::vector<Track>> searchMusic(const std::string& q, cons
             for (auto& s : j["response"]["docs"].a) v.push_back({ TrackKind::Archive, W(s["title"].s), W(s["creator"].s.empty() ? s["creator"][(size_t)0].s : s["creator"].s), L"Internet Archive", "https://archive.org/services/img/" + s["identifier"].s, {}, s["identifier"].s, "https://archive.org/details/" + s["identifier"].s, 0 }); return v; });
         auto d = std::async(L, [&] { V v; Json j; for (const char* h : { "de1", "de2", "fi1" }) if (getJson(std::string("https://") + h + ".api.radio-browser.info/json/stations/search?limit=30&order=clickcount&reverse=true&hidebroken=true&name=" + e, j)) break;
             for (auto& s : j.a) v.push_back({ TrackKind::Radio, W(trim(s["name"].s)), W(s["country"].s), W(s["tags"].s), s["favicon"].s, s["url_resolved"].s.empty() ? s["url"].s : s["url_resolved"].s, {}, s["homepage"].s, 0 }); return v; });
-        for (auto* x : { &a, &b, &c, &d }) { auto v = x->get(); o.insert(o.end(), v.begin(), v.end()); } return !o.empty(); });
+        auto g = std::async(L, [&] { return searchMixter(q); });
+        V songs = a.get(); size_t lead = std::min<size_t>(songs.size(), 6); o.assign(songs.begin(), songs.begin() + lead);      // 市販の曲の上位、全曲聴ける曲、残りの順
+        for (auto* x : { &b, &g, &c }) { auto v = x->get(); o.insert(o.end(), v.begin(), v.end()); } o.insert(o.end(), songs.begin() + lead, songs.end()); auto v = d.get(); o.insert(o.end(), v.begin(), v.end()); return !o.empty(); });
     busy = r.busy; return r.v;
 }
 
@@ -845,6 +851,7 @@ static bool loadShips(std::wstring& note) {
     for (auto& f : j["features"].a) { auto& p = f["properties"]; auto& s = all[(int)f["mmsi"].num()]; s.mmsi = (int)f["mmsi"].num(); s.lon = (float)f["geometry"]["coordinates"][0].num(); s.lat = (float)f["geometry"]["coordinates"][1].num();
         s.sog = p["sog"].num() >= 102 ? 0 : (float)p["sog"].num(); s.cog = p["cog"].num() >= 360 ? 0 : (float)p["cog"].num(); s.t = p["timestampExternal"].num() / 1000; }
     std::vector<Ship> v; for (auto& s : all) if (s.second.t > now - 1800 && (s.second.lat || s.second.lon)) v.push_back(s.second);
+    for (auto& s : *shipsNorth.get()) if (auto i = all.find(s.mmsi); i == all.end() || i->second.t <= now - 1800) v.push_back(s);
     std::sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.name.empty() != b.name.empty() ? b.name.empty() : a.name != b.name ? a.name < b.name : a.mmsi < b.mmsi; });
     note = rawFmt(L"%d 隻 (バルト海周辺)", (int)v.size()); ships.set(std::move(v)); return true;
 }
@@ -854,7 +861,7 @@ static double jst(const std::string& s) { int y, m, d, H, M, S = 0; if (sscanf_s
 static const wchar_t* scaleName(int s) { switch (s) { case 10: return L"1"; case 20: return L"2"; case 30: return L"3"; case 40: return L"4"; case 45: return L"5弱"; case 50: return L"5強"; case 55: return L"6弱"; case 60: return L"6強"; case 70: return L"7"; } return L"-"; }
 static bool loadJpQuake(std::wstring& note) {
     char alt[200] = ""; GetEnvironmentVariableA("WM_QUAKE_URL", alt, sizeof alt);      // 模擬データでの動作確認用
-    Json j; int st; if (!getJson(*alt ? alt : "https://api.p2pquake.net/v2/history?codes=551&codes=552&codes=556&limit=60", j, &st)) { note = rawFmt(L"HTTP %d", st); return false; }
+    Json j; int st; bool old; if (!keptJson(*alt ? alt : "https://api.p2pquake.net/v2/history?codes=551&codes=552&codes=556&limit=60", *alt ? "jpquake_test.json" : "jpquake.json", j, old, &st)) { note = netNote(st); return false; }
     std::vector<JpQuake> v; static double warned = 0; Warning w; double now = nowSec();
     for (auto& e : j.a) { int code = (int)e["code"].num(); double t = jst(e["time"].s);
         if (code == 551) { auto& q = e["earthquake"]; auto& h = q["hypocenter"]; if (h["name"].s.empty() || h["latitude"].num() < -90) continue; JpQuake x{ W(h["name"].s), (int)q["maxScale"].num(), (float)h["latitude"].num(), (float)h["longitude"].num(), (float)h["magnitude"].num(), (float)h["depth"].num(), jst(q["time"].s) };
@@ -864,7 +871,7 @@ static bool loadJpQuake(std::wstring& note) {
         else if (code == 556 && !e["cancelled"].truthy() && !e["test"].truthy() && now - t < 180 && t > w.t) w = { TR(L"緊急地震速報(警報)  ") + W(e["earthquake"]["hypocenter"]["name"].s), t };
         else if (code == 552 && !e["cancelled"].truthy() && now - t < 3600 && t > w.t) { std::wstring a; for (auto& x : e["areas"].a) if (a.size() < 40) a += (a.empty() ? L"" : TR(L"・")) + W(x["name"].s); w = { TR(L"津波予報  ") + a, t }; } }
     if (w.t > warned) { warned = w.t; MessageBeep(MB_ICONHAND); }
-    warning.set(w); note = v.empty() ? std::wstring(L"記録なし") : rawFmt(L"最新 %s 震度%s", clockText(v[0].t, true, true).substr(5, 11).c_str(), scaleName(v[0].scale)); jpQuakes.set(std::move(v)); return true;
+    warning.set(w); note = v.empty() ? std::wstring(L"記録なし") : rawFmt(L"最新 %s 震度%s", clockText(v[0].t, true, true).substr(5, 11).c_str(), scaleName(v[0].scale)); jpQuakes.set(std::move(v)); if (old) note = kOld; return !old;
 }
 std::vector<Hazard> parseHazards(const std::string& s) {
     std::vector<Hazard> v; Json j; if (!Json::parse(s, j)) return v;
@@ -873,7 +880,7 @@ std::vector<Hazard> parseHazards(const std::string& s) {
     std::sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.t > b.t; }); return v;
 }
 static bool loadHazards(std::wstring& note) {
-    HttpResult r = httpGet("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30"); if (!r.ok() || r.body.find("\"events\"") == std::string::npos) { note = rawFmt(L"HTTP %d", r.status); return false; } auto v = parseHazards(r.body); note = rawFmt(L"進行中 %d 件", (int)v.size()); hazards.set(std::move(v)); return true;
+    std::string b; bool old; int st; if (!keptGet("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30", "hazards.json", b, old, &st) || b.find("\"events\"") == std::string::npos) { note = netNote(st); return false; } auto v = parseHazards(b); note = old ? std::wstring(kOld) : rawFmt(L"進行中 %d 件", (int)v.size()); hazards.set(std::move(v)); return !old;
 }
 
 // ---------------------------------------------------------------- 雨雲レーダー(メルカトル 8x8枚 -> 正距円筒)
@@ -893,9 +900,9 @@ static bool loadRadar(std::wstring& note) {
 
 // ---------------------------------------------------------------- 宇宙
 static bool loadSpace(std::wstring& note) {
-    SpaceWx s; Json k, w, x; bool a = getJson("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json", k), b = getJson("https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json", w), c = getJson("https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json", x);
-    for (auto& e : k.a) s.kp.push_back((float)e["Kp"].num()); s.wind = (float)w[0]["proton_speed"].num(); s.flare = W(x[0]["current_class"].s); s.flareMax = W(x[0]["max_class"].s); s.t = nowSec();
-    if (!a && !b && !c) { note = L"取得失敗"; return false; } note = rawFmt(L"Kp %.1f / 太陽風 %.0f km/s", s.kp.empty() ? 0.f : s.kp.back(), s.wind); spaceWx.set(std::move(s)); return a && b && c;
+    SpaceWx s; Json k, w, x; bool o1, o2, o3, a = keptJson("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json", "space_kp.json", k, o1), b = keptJson("https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json", "space_wind.json", w, o2), c = keptJson("https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json", "space_flare.json", x, o3);
+    for (auto& e : k.a) s.kp.push_back((float)e["Kp"].num()); s.wind = (float)w[0]["proton_speed"].num(); s.flare = W(x[0]["current_class"].s); s.flareMax = W(x[0]["max_class"].s); s.t = nowSec() - (o1 && a ? fileAge(dataDir() + L"\\cache\\space_kp.json") : 0);
+    if (!a && !b && !c) { note = L"取得失敗"; return false; } note = rawFmt(L"Kp %.1f / 太陽風 %.0f km/s", s.kp.empty() ? 0.f : s.kp.back(), s.wind); spaceWx.set(std::move(s)); if (o1 && o2 && o3) note = kOld; return a && b && c && !(o1 || o2 || o3);
 }
 std::vector<Aurora> parseAurora(const std::string& s) {      // 1度間隔の格子から、見える可能性のある所だけを取り出す
     std::vector<Aurora> v; Json j; if (!Json::parse(s, j)) return v;
@@ -906,6 +913,20 @@ static bool loadAurora(std::wstring& note) {
     static double got = 0; if (!auroraWanted) { note = L"待機 (オーロラ表示で起動)"; return true; }
     if (nowSec() - got > 600) { HttpResult r = httpGet("https://services.swpc.noaa.gov/json/ovation_aurora_latest.json", "", 60000); if (!r.ok() || r.body.find("\"coordinates\"") == std::string::npos) { note = L"取得失敗"; return false; } aurora.set(parseAurora(r.body)); got = nowSec(); }
     note = rawFmt(L"%s 受信", clockText(got, true).c_str()); return true;
+}
+// 天体と探査機の位置を JPL から1件ずつ受け取る(同時の要求は断られる)。期間の半分を過ぎたら取り直す
+static bool loadEphem(std::wstring& note) {
+    struct Job { int id, center; const char* step; int days; }; static const std::vector<Job> jobs = [] { std::vector<Job> v{ { 301, 399, "1h", 8 } }; for (auto& b : solar::kBody) if (b.id != 10 && b.id != 301) v.push_back({ b.id, 10, b.id == 199 ? "12h" : "1d", 20 }); for (auto& p : solar::kProbes) v.push_back({ p.id, p.center, p.step, p.days }); for (auto& m : solar::kMoons) v.push_back({ m.id, m.center, m.step, m.days }); return v; }();
+    solar::Ephem e = *ephem.get(); int ok = 0; for (auto& j : jobs) {
+        std::string file = "eph_" + std::to_string(j.id) + ".txt", b; auto t = std::make_shared<solar::Track>(); double now = nowSec(); Vec3d p, v; bool got = cachedGet(solar::horizonsUrl(j.id, j.center, j.step, j.days, now), file, j.days * 43200.0, b) && solar::parseHorizons(b, *t);
+        if (!got && !b.empty()) DeleteFileW((dataDir() + L"\\cache\\" + W(file)).c_str()); if (got && t->at(now, p, v)) { ok++; e[j.id] = t; ephem.set(e); } }
+    note = rawFmt(L"%d / %d 天体・探査機", ok, (int)jobs.size()); return ok * 2 > (int)jobs.size();
+}
+static bool loadBodyTex(std::wstring& note) {     // 月はNASA、ほかは Solar System Scope (CC BY 4.0)
+    static const char* f[kBodyTex] = { "sun", "mercury", "venus_atmosphere", nullptr, "mars", "jupiter", "saturn", "uranus", "neptune", nullptr, "moon", "saturn_ring_alpha" }; static bool done[kBodyTex] = {}; bool ok = true; int n = 0;
+    for (int i = 0; i < kBodyTex; i++) { if (!f[i] || done[i]) continue; if (i != solar::Moon && !spaceWanted) continue; std::string u = i == solar::Moon ? "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_2k.jpg" : std::string("https://www.solarsystemscope.com/textures/download/2k_") + f[i] + (i == kBodyTex - 1 ? ".png" : ".jpg");
+        done[i] = loadTexture(u, std::string("body_") + f[i] + (i == kBodyTex - 1 ? ".png" : ".jpg"), 1e12, texBody[i]); ok &= done[i]; }
+    for (bool d : done) n += d; note = ok ? rawFmt(L"%d 枚", n) : L"一部取得失敗"; return ok;
 }
 static bool loadLaunches(std::wstring& note) {
     Json j; if (!cachedJson("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=20&mode=list", "launches.json", 3000, j)) { note = L"取得失敗"; return false; }      // 匿名枠は1時間15回
@@ -1103,11 +1124,14 @@ void start() {
     loop(L"航空機 (OpenSky)", 300, loadOpenSky);        // 匿名枠は1日400クレジット、全球取得は1回4クレジット(約8時間分)。尽きても上の2回線で続行
     loop(L"空港", 86400, loadAirports);
     loop(L"船舶 AIS", 10, loadShips);
+    startMore();
     loop(L"日本の地震・津波", 10, loadJpQuake);
     loop(L"自然災害 (NASA)", 900, loadHazards);
     loop(L"雨雲レーダー", 3, loadRadar);
     loop(L"宇宙天気 (NOAA)", 300, loadSpace);
     loop(L"オーロラ予報 (NOAA)", 3, loadAurora);
+    loop(L"太陽系の位置 (JPL)", 1800, loadEphem);
+    loop(L"月と惑星の画像", 3, loadBodyTex);
     loop(L"ロケット打上げ", 3600, loadLaunches);
     loop(L"脆弱性 (CISA)", 10800, loadVulns);
     loop(L"海底ケーブル", 86400, loadCables);

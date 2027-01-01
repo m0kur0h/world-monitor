@@ -1,0 +1,273 @@
+# 国|種類|日本語名|英語名|緯度|経度|確度(A B C、- = 元の一覧に記載なし)|位置 P=公開情報と照合済み U=未照合|x=閉鎖・跡地|Wikidata
+RU|5|クレムリン|Moscow Kremlin|55.7517|37.6178|-|P||Q133274
+RU|5|国防省・国家防衛管理センター|National Defense Management Center|55.7270|37.5860|-|P||
+RU|5|総参謀本部（アルバート通り）|General Staff Building (Moscow)|55.7490|37.5930|-|P||
+RU|5|FSB本部（ルビャンカ）|FSB Headquarters (Lubyanka)|55.7602|37.6286|-|P||Q646334
+RU|5|SVR本部（ヤセネヴォ）|SVR Headquarters (Yasenevo)|55.5865|37.5177|-|P||Q2360561
+RU|5|GRU本部（ホディンカ）|GRU Headquarters|55.7866|37.5313|-|U||
+RU|5|第1親衛戦車軍司令部（オジンツォボ）|1st Guards Tank Army (Russia)|55.6730|37.2700|-|U||Q162559
+RU|5|第20親衛諸兵科連合軍（ヴォロネジ）|20th Guards Combined Arms Army|51.6600|39.2000|-|U||Q4029914
+RU|5|第8親衛諸兵科連合軍（ノヴォチェルカスク）|8th Guards Combined Arms Army|47.4200|40.0900|-|U||Q2495312
+RU|5|第58諸兵科連合軍（ウラジカフカス）|58th Guards Combined Arms Army|43.0300|44.6800|-|U||Q244693
+RU|5|第49諸兵科連合軍（スタヴロポリ）|49th Combined Arms Army|45.0400|41.9700|-|U||Q4031542
+RU|5|第2親衛諸兵科連合軍（サマーラ）|2nd Guards Combined Arms Army|53.2000|50.1500|-|U||Q4029882
+RU|5|第41諸兵科連合軍（ノヴォシビルスク）|41st Combined Arms Army|55.0300|82.9200|-|U||Q4031318
+RU|5|第29諸兵科連合軍（チタ）|29th Guards Combined Arms Army|52.0300|113.5000|-|U||Q112339958
+RU|5|第36諸兵科連合軍（ウランウデ）|36th Combined Arms Army|51.8300|107.5800|-|U||Q16486386
+RU|5|第35諸兵科連合軍（ベロゴルスク）|35th Combined Arms Army|50.9200|128.4700|-|U||Q25182460
+RU|5|第5諸兵科連合軍（ウスリースク）|5th Guards Combined Arms Army|43.8000|131.9500|-|U||Q4031627
+RU|5|第22軍団（シンフェロポリ）|22nd Army Corps (Russia)|44.9500|34.1000|-|U||
+RU|5|空挺軍司令部（モスクワ）|Russian Airborne Forces HQ|55.7400|37.5800|-|U||Q977436
+RU|5|第98親衛空挺師団（イヴァノヴォ）|98th Guards Airborne Division|57.0200|40.9700|-|U||Q4646248
+RU|5|第106親衛空挺師団（トゥーラ）|106th Guards Airborne Division|54.1900|37.6200|-|U||Q1982881
+RU|5|第76親衛空挺師団（プスコフ）|76th Guards Air Assault Division|57.8200|28.3300|-|U||Q2357
+RU|5|モスクワ防空軍団司令部|1st Special Purpose Air and Missile Defence Army|55.6800|37.5000|-|U||
+RU|5|セヴァストポリ 艦隊中央指揮所|Black Sea Fleet Command Post|44.6100|33.5300|C|U||
+RU|4|戦略ロケット軍司令部（ヴラシハ）|Strategic Rocket Forces HQ (Vlasikha)|55.6850|37.1917|-|P||Q1039128
+RU|4|コゼリスク（第28師団）|Kozelsk (28th Rocket Division)|54.0353|35.7767|-|P||Q154661
+RU|4|タチシチェヴォ（第60師団）|Tatishchevo (60th Rocket Division)|51.6800|45.5500|-|U||
+RU|4|ドンバロフスキー（第13師団）|Dombarovsky (13th Rocket Division)|51.0489|59.8533|-|P||Q627080
+RU|4|ウジュール（第62師団）|Uzhur (62nd Rocket Division)|55.3175|89.8225|-|P||Q196803
+RU|4|イルクーツク（第29師団）|29th Guards Rocket Division|52.1400|104.3500|-|U||Q4030553
+RU|4|ヨシュカル・オラ（第14師団）|14th Rocket Division|56.6300|47.8700|-|U||Q4028793
+RU|4|テイコヴォ（第54師団）|Teykovo (54th Rocket Division)|56.8547|40.5411|-|P||Q196643
+RU|4|ノヴォシビルスク（第39師団）|39th Guards Rocket Division|55.1620|82.9812|-|P||Q30888667
+RU|4|カンスク（第29師団隷下）|Kansk (former rocket division)|56.2000|95.7167|-|P|x|Q144345
+RU|4|バルナウル（第35師団）|35th Rocket Division|53.3500|83.7800|-|U||Q4030989
+RU|4|ニジニ・タギル（第42師団）|42nd Rocket Division|58.0439|60.3961|-|P||Q3895962
+RU|4|レフトゥシ 早期警戒レーダー|Lekhtusi Radar Station|60.2755|30.5460|A|P||Q6520615
+RU|4|ピオネルスキー 早期警戒レーダー|Pionersky Radar Station|54.8573|20.1824|A|P||Q7196882
+RU|4|アルマヴィル 早期警戒レーダー|Armavir Radar Station|44.9251|40.9839|A|P||Q4792912
+RU|4|ミシェレフカ 早期警戒レーダー|Mishelevka Radar Station|52.8556|103.2316|A|P||Q6875520
+RU|4|バルナウル 早期警戒レーダー|Barnaul Radar Station|53.1392|83.6812|A|P||
+RU|4|オレンブルク 早期警戒レーダー|Orsk Radar Station|51.2733|58.9590|B|P||
+RU|4|エニセイスク 早期警戒レーダー|Yeniseysk Radar Station|58.5061|92.0461|B|P||Q8052350
+RU|4|ペチョラ 早期警戒レーダー|Pechora Radar Station|65.2100|57.2950|A|P||Q4362114
+RU|4|オレネゴルスク 早期警戒レーダー|Olenegorsk Radar Station|68.1141|33.9102|A|P||Q12955999
+RU|4|ソフリノ レーダー|Don-2N radar|56.1733|37.7691|A|P||Q4165995
+RU|4|ガンツェヴィチ 早期警戒レーダー|Hantsavichy Radar Station|52.4000|25.1000|A|P||Q3920826
+UA|4|ムカチェヴォ 早期警戒レーダー|Mukachevo Radar Station|48.3777|22.7074|A|P|x|Q6933373
+RU|6|サロフ（RFNC-VNIIEF）|Sarov|54.9236|43.3417|-|P||Q193522
+RU|6|スネジンスク|Snezhinsk|56.0833|60.7333|-|P||Q196357
+RU|6|ジェレズノゴルスク|Zheleznogorsk, Krasnoyarsk Krai|56.2500|93.5333|-|P||Q135869
+RU|6|ノヴォウラリスク|Novouralsk|57.2500|60.0833|-|P||Q175393
+RU|6|セヴェルスク|Seversk (Tomsk-7)|56.6000|84.8500|-|P||Q193909
+RU|6|オジョルスク（マヤク）|Ozyorsk (Mayak)|55.7125|60.8481|-|P||Q612137
+RU|6|レスノイ|Lesnoy, Sverdlovsk Oblast|58.6333|59.7833|-|P||Q157523
+RU|6|トレフゴルヌイ|Tryokhgorny|54.8000|58.4500|-|P||Q196686
+RU|6|ザレーチヌイ|Zarechny, Penza Oblast|53.2000|45.1667|-|P||Q136715
+RU|6|クルチャトフ研究所|Kurchatov Institute|55.8014|37.4769|-|P||Q1794356
+RU|7|プレセツク宇宙基地|Plesetsk Cosmodrome|62.9256|40.5778|-|P||Q15778
+RU|7|カプスチン・ヤール|Kapustin Yar|48.5700|45.7300|-|P||Q753201
+RU|7|バイコヌール|Baikonur Cosmodrome|45.9650|63.3050|-|P||Q177477
+RU|7|ノヴァヤ・ゼムリャ核実験場|Novaya Zemlya Test Site|73.4000|54.9000|-|P||
+RU|7|サルイ・シャガン実験場|Sary Shagan|46.0000|73.6000|-|U||Q782082
+RU|7|アシュルク演習場|Ashuluk Range|47.3000|47.4330|-|P||Q13643500
+RU|7|ネノクサ（沿岸試験場）|Nyonoksa|64.6206|39.1803|A|P||Q1994321
+RU|7|クーラ試験場（カムチャツカ）|Kura Missile Test Range|57.3330|161.8330|B|P||Q2642790
+RU|7|テレンバ演習場|Telemba Range|52.7389|113.2875|B|P||Q4454051
+RU|7|ツゴル演習場|Tsugol Range|51.0458|115.6267|B|P||Q4506101
+RU|7|トツコエ演習場|Totskoye Range|52.6423|52.8092|B|P||
+RU|7|チェバルクリ演習場|Chebarkul Range|54.9500|60.3000|B|U||Q197860
+RU|7|エラン演習場|Yelan Range|56.8500|61.3500|C|U||
+RU|7|アラビノ演習場|Alabino Range|55.6000|36.9800|A|U||Q16019883
+RU|2|セヴェロモルスク（北方艦隊）|Severomorsk|69.0667|33.4167|A|P||Q193898
+RU|2|ガジエヴォ（原潜）|Gadzhiyevo|69.2503|33.3150|-|P||Q134366
+RU|2|ヴィジャエヴォ（原潜）|Vidyayevo|69.3167|32.8000|-|P||Q1249732
+RU|2|グレミハ|Gremikha|68.0500|39.5000|-|P||Q177723
+RU|2|バルチースク（バルチック艦隊）|Baltiysk|54.6500|19.9167|-|P||Q5660
+RU|2|カリーニングラード|Kaliningrad|54.7100|20.5100|-|U||Q1829
+RU|2|クロンシュタット|Kronstadt|59.9900|29.7700|-|P||Q155863
+RU|2|セヴァストポリ|Sevastopol Naval Base|44.6078|33.5300|-|P||Q4411903
+RU|2|ノヴォロシースク|Novorossiysk|44.7167|37.7667|-|P||Q15760
+RU|2|ウラジオストク（太平洋艦隊）|Vladivostok|43.1150|131.8853|-|P||Q959
+RU|2|ヴィリュチンスク（カムチャツカ）|Vilyuchinsk|52.9306|158.4028|A|P||Q133093
+RU|2|ソヴィエツカヤ・ガヴァン|Sovetskaya Gavan|48.9667|140.2833|-|P||Q196374
+RU|2|カスピースク（カスピ小艦隊）|Kaspiysk|42.8803|47.6383|-|P||Q145507
+RU|2|ザパドナヤ・リツァ|Zapadnaya Litsa (naval base)|69.4200|32.4200|A|P||Q2988385
+RU|2|ボリシャヤ・ロパトカ|Bolshaya Lopatka|69.4200|32.4400|A|U||
+RU|2|ネルピチヤ|Nerpichya|69.4470|32.3750|A|P||
+RU|2|オレニヤ湾|Olenya Bay|69.2142|33.3700|A|P||Q15263910
+RU|2|ヤゲルナヤ|Yagelnaya Bay|69.2400|33.3300|A|U||
+RU|2|リバチ|Rybachiy Nuclear Submarine Base|52.9167|158.5167|A|P||
+RU|2|クラシェニンニコフ湾|Krasheninnikov Bay|52.9000|158.6000|B|U||
+RU|2|ベチェヴィンカ（廃止・閉鎖集落）|Bechevinka|53.2725|159.7844|B|P|x|Q2412038
+RU|2|タルトゥス（シリア）|Russian naval facility in Tartus|34.9150|35.8750|-|P||Q574818
+RU|1|エンゲリス|Engels-2 (air base)|51.4811|46.2106|-|P||Q689065
+RU|1|ウクラインカ|Ukrainka (air base)|51.1700|128.4450|-|P||Q1989514
+RU|1|モズドク|Mozdok (air base)|43.7875|44.6031|-|P||Q116044339
+RU|1|ジャギレヴォ|Dyagilevo (air base)|54.6417|39.5717|-|P||Q1993306
+RU|1|チカロフスキー|Chkalovsky Airport|55.8800|38.0600|-|P||Q908071
+RU|1|クビンカ|Kubinka (air base)|55.6117|36.6500|-|P||Q1984989
+RU|1|アフトゥビンスク|Akhtubinsk (air base)|48.3086|46.2042|-|P||Q4073198
+RU|1|リペツク|Lipetsk (air base)|52.6350|39.4450|-|P||Q15242443
+RU|1|プリヴォルシスキー|Privolzhsky (air base)|46.4000|47.9000|-|U||
+RU|1|ベーラヤ|Belaya (air base)|52.9150|103.5750|-|P||Q1656115
+RU|1|バルチモア|Voronezh Malshevo|51.6247|39.1314|-|P||Q2030071
+RU|1|フルバ|Komsomolsk-on-Amur Airport|50.4100|136.9400|-|P||Q2071461
+RU|1|ツェントラリナヤ・ウグロヴァヤ|Tsentralnaya Uglovaya (air base)|43.3484|132.0577|-|P||
+RU|1|サキ|Saky (air base)|45.0931|33.5950|-|P||Q4310672
+RU|1|ベルベク|Sevastopol International Airport|44.6919|33.5744|-|P||Q2985601
+RU|1|ジャンコイ|Dzhankoi Airport|45.7000|34.4200|-|U||
+RU|1|イェイスク|Yeysk Airport|46.6835|38.2145|-|P||Q955079
+RU|1|ミレロヴォ|Millerovo (air base)|48.9522|40.3022|-|P||Q4293527
+RU|1|モロゾフスク|Morozovsk (air base)|48.3144|41.7861|-|P||Q4303113
+RU|1|ブトゥルリノフカ|Buturlinovka (air base)|50.7917|40.6111|-|P||Q1999344
+RU|1|ハリノ|Kursk Vostochny Airport|51.7517|36.2967|-|P||Q2992490
+RU|1|シャイコフカ|Shaykovka (air base)|54.2267|34.3717|-|P||Q4519462
+RU|1|ソリツィ|Soltsy-2 (air base)|58.1389|30.3292|-|P||Q4428571
+RU|1|オストロフ|Ostrov (air base)|57.2967|28.4322|-|P||Q4107750
+RU|1|プスコフ|Pskov Airport|57.7800|28.4000|-|P||Q2719297
+RU|1|サヴァスレイカ|Savasleyka (air base)|55.4400|42.3100|-|P||Q4403693
+RU|1|ミガロヴォ|Migalovo|56.8250|35.7600|-|P||Q1983675
+RU|1|チェルニャホフスク|Chernyakhovsk (air base)|54.6017|21.7817|-|P||Q1708484
+RU|1|チカロフスク|Kaliningrad Chkalovsk|54.7667|20.3967|-|P||Q8214486
+RU|1|ドンスコエ|Donskoye (air base)|54.9367|19.9850|-|P||Q18020176
+RU|1|ウゴリヌイ（アナディル）|Ugolny Airport|64.7350|177.7417|-|P||Q1843329
+RU|1|エリゾヴォ|Petropavlovsk-Kamchatsky Airport|53.1700|158.4500|-|P||Q2074948
+RU|1|クネヴィチ|Vladivostok International Airport|43.3992|132.1514|-|P||Q577067
+RU|1|ドムナ|Domna (air base)|51.9167|113.1167|-|P||Q1655205
+RU|1|ナグルスコエ|Nagurskoye|80.7986|47.4797|-|P||Q1529324
+RU|1|テンプ|Temp (air base)|75.7667|137.5800|-|P||Q16705375
+RU|1|スレドニー島|Sredny Ostrov|79.5283|91.0750|-|P||Q7585616
+RU|1|フメイミム（シリア）|Khmeimim Air Base|35.4117|35.9450|-|P||Q21582584
+RU|1|カント（キルギス）|Kant Air Base|42.8500|74.8500|-|P||Q2426665
+RU|1|ムリノ飛行場|Mulino Airfield|56.3500|44.5500|B|U||
+RU|1|セシチャ飛行場|Seshcha (air base)|53.7150|33.3389|B|P||Q4418135
+RU|1|クリン5飛行場|Klin-5|56.3800|36.7300|B|U||
+RU|0|コテルヌイ島|Kotelny Island base|75.9800|137.7000|-|P||Q60850034
+RU|0|ウランゲリ島|Wrangel Island base|70.9808|-178.4908|-|P||
+RU|0|ギュムリ（アルメニア）|Russian 102nd Military Base|40.7900|43.8257|-|P||Q4028246
+RU|0|第201基地（タジキスタン）|201st Military Base|38.5500|68.7900|-|U||Q4030014
+RU|0|グダウタ（アブハジア）|7th Military Base|43.1040|40.5790|-|P||Q4032235
+RU|0|ジャヴァ（南オセチア）|4th Guards Military Base|42.1890|43.9390|-|P||Q647758
+RU|0|ティラスポリ（沿ドニエストル）|Operational Group of Russian Forces|46.8400|29.6300|-|U||Q21643625
+RU|8|メジゴーリエ（ヤマンタウ山麓の閉鎖都市）|Mezhgorye, Republic of Bashkortostan|54.0500|57.8167|A|P||Q158731
+RU|8|ヤマンタウ山 地下複合施設|Mount Yamantau|54.2550|58.1020|B|P||Q1514176
+RU|8|コスヴィンスキー岩（地下指揮所とされる）|Kosvinsky Kamen|59.5167|59.0500|C|P||Q4235842
+RU|8|ズヴェズドヌイ（ペルミ地方の閉鎖都市）|Zvyozdny, Perm Krai|57.7344|56.3125|B|P||Q4189828
+RU|8|ソルネチヌイ（トヴェリ州の閉鎖都市）|Solnechny, Tver Oblast|57.2000|33.0500|B|P||Q1970644
+RU|8|ゴルヌイ（ザバイカリエの閉鎖都市）|Gorny, Zabaykalsky Krai|51.5500|113.0333|B|P||Q1020017
+RU|8|ケドロヴイ（閉鎖都市）|Kedrovy, Krasnoyarsk Krai|56.2353|92.3264|B|P||
+RU|8|モスクワ地下鉄2号線 中枢部|Metro-2|55.7550|37.6200|C|U||Q771936
+RU|8|イズマイロヴォ地下壕|Izmailovo Bunker|55.7900|37.7500|B|U||
+RU|8|ラメンキ2号 指揮所|Ramenki-43|55.6850|37.5000|C|U||
+RU|8|サマラ スターリン地下壕|Stalin's Bunker|53.1968|50.0976|A|P|x|
+RU|8|バラクラヴァ 825GTS（原潜基地跡・地下）|Balaklava Submarine Base|44.5000|33.6000|A|U|x|Q476462
+US|5|ペンタゴン|The Pentagon|38.8708|-77.0550|-|P||Q11208
+US|5|ホワイトハウス|White House|38.8978|-77.0364|-|P||Q35525
+US|5|キャンプ・デービッド|Camp David|39.6483|-77.4650|-|P||Q309202
+US|5|サイバー軍（フォート・ゴードン）|Fort Gordon|33.4133|-82.1353|-|P||Q1368958
+US|5|戦略軍司令部（オファット）|Offutt Air Force Base|41.1194|-95.9086|-|P||Q626985
+US|5|ノーラッド・シャイアン山|Cheyenne Mountain Complex|38.7425|-104.8483|-|P||Q21767547
+US|5|ピーターソン宇宙軍基地|Peterson Space Force Base|38.8236|-104.6950|-|P||Q772391
+US|5|シュリーバー宇宙軍基地|Schriever Space Force Base|38.8033|-104.5256|-|P||Q2249926
+US|4|マルムストローム|Malmstrom Air Force Base|47.5047|-111.1872|-|P||Q956022
+US|4|マイノット|Minot Air Force Base|48.4158|-101.3581|-|P||Q1114128
+US|4|F.E.ウォーレン|Francis E. Warren Air Force Base|41.1331|-104.8669|-|P||Q1956149
+US|4|バンデンバーグ|Vandenberg Space Force Base|34.7513|-120.5202|-|P||Q461492
+US|4|フォート・グリーリー|Fort Greely|63.9500|-145.7300|-|P||Q5471246
+US|4|クリア|Clear Space Force Station|64.2906|-149.1869|-|P||Q5130643
+US|4|ジム・クリーク VLF送信所|Jim Creek Naval Radio Station|48.2037|-121.9167|A|P||Q1689073
+US|6|カートランド・サンディア|Sandia National Laboratories|35.0507|-106.5431|-|P||Q1736748
+US|6|ロスアラモス|Los Alamos National Laboratory|35.8756|-106.3242|-|P||Q379848
+US|6|ローレンス・リバモア|Lawrence Livermore National Laboratory|37.6900|-121.7100|-|P||Q519826
+US|6|オークリッジ Y-12|Y-12 National Security Complex|35.9883|-84.2547|-|P||Q2061309
+US|6|パンテックス|Pantex Plant|35.3116|-101.5597|-|P||Q2049862
+US|6|サバンナ・リバー|Savannah River Site|33.2500|-81.6500|-|P||Q2458173
+US|6|サンディア コヨーテ・キャニオン|Coyote Canyon Test Site|35.0300|-106.4000|C|U||
+US|6|リバモア サイト300|Site 300|37.6500|-121.5500|B|U||
+US|6|ユッカマウンテン|Yucca Mountain nuclear waste repository|36.8528|-116.4267|-|P||Q2142173
+US|2|ノーフォーク|Naval Station Norfolk|36.9450|-76.3131|-|P||Q1627684
+US|2|サンディエゴ|Naval Base San Diego|32.6848|-117.1300|-|P||Q743898
+US|2|パールハーバー|Naval Station Pearl Harbor|21.3500|-157.9500|-|P||Q15261194
+US|2|バンゴール|Naval Submarine Base Bangor|47.7244|-122.7200|-|P||Q16895708
+US|2|キングスベイ|Naval Submarine Base Kings Bay|30.7817|-81.5350|-|P||Q11790255
+US|2|グロトン|Naval Submarine Base New London|41.3980|-72.0870|-|P||Q6981948
+US|2|ブレマートン|Puget Sound Naval Shipyard|47.5600|-122.6500|-|P||Q1297188
+US|2|メイポート|Naval Station Mayport|30.3919|-81.4236|-|P||Q2131378
+US|2|オセアナ|Naval Air Station Oceana|36.8206|-76.0333|-|P||Q1394215
+US|2|レムーア|Naval Air Station Lemoore|36.3331|-119.9519|-|P||Q3016272
+US|2|ウィドビー島|Naval Air Station Whidbey Island|48.3519|-122.6558|-|P||Q224558
+US|2|ポイント・ムグ|Naval Air Station Point Mugu|34.1200|-119.1100|-|P||Q1972210
+US|2|チャイナレイク|Naval Air Weapons Station China Lake|35.6856|-117.6919|-|P||Q3014558
+US|2|パタクセント・リバー|Naval Air Station Patuxent River|38.2861|-76.4117|-|P||Q1972204
+US|2|アナポリス|United States Naval Academy|38.9828|-76.4851|-|P||Q559549
+US|2|ニューポート|Naval Station Newport|41.5222|-71.3089|-|P||Q6981941
+US|2|グアンタナモ|Guantanamo Bay Naval Base|19.9175|-75.1600|-|P||Q762570
+US|2|ディエゴガルシア|Naval Support Facility Diego Garcia|-7.3133|72.4111|-|P||Q11694190
+US|2|アプラ港（グアム）|Naval Base Guam|13.4400|144.6525|-|P||Q6981760
+US|1|ラングレー|Langley Air Force Base|37.0828|-76.3606|-|P||Q650056
+US|1|ネリス|Nellis Air Force Base|36.2400|-115.0300|-|P||Q735912
+US|1|エドワーズ|Edwards Air Force Base|34.9056|-117.8836|-|P||Q217563
+US|1|エグリン|Eglin Air Force Base|30.4894|-86.5422|-|P||Q1298115
+US|1|ライト・パターソン|Wright-Patterson Air Force Base|39.8231|-84.0494|-|P||Q730187
+US|1|ティンカー|Tinker Air Force Base|35.4147|-97.3867|-|P||Q1999664
+US|1|バークスデール|Barksdale Air Force Base|32.5019|-93.6628|-|P||Q808307
+US|1|ダイエス|Dyess Air Force Base|32.4208|-99.8547|-|P||Q1268666
+US|1|ホワイトマン|Whiteman Air Force Base|38.7303|-93.5486|-|P||Q1940767
+US|1|エルスワース|Ellsworth Air Force Base|44.1464|-103.0747|-|P||Q960480
+US|1|フェアチャイルド|Fairchild Air Force Base|47.6150|-117.6556|-|P||Q1513045
+US|1|グランドフォークス|Grand Forks Air Force Base|47.9639|-97.4011|-|P||Q2577056
+US|1|トラビス|Travis Air Force Base|38.2628|-121.9275|-|P||Q3497425
+US|1|スコット|Scott Air Force Base|38.5333|-89.8667|-|P||Q576617
+US|1|ビール|Beale Air Force Base|39.1361|-121.4364|-|P||Q812921
+US|1|アンダーセン（グアム）|Andersen Air Force Base|13.5761|144.9244|-|P||Q491372
+US|1|横田|Yokota Air Base|35.7486|139.3486|-|P||Q1806489
+US|1|三沢|Misawa Air Base|40.7053|141.3719|-|P||Q1350451
+US|1|烏山|Osan Air Base|37.0906|127.0297|-|P||Q492965
+US|1|群山|Kunsan Air Base|35.9036|126.6158|-|P||Q7966282
+US|1|ラムシュタイン|Ramstein Air Base|49.4369|7.6000|-|P||Q161348
+US|1|ミルデンホール|RAF Mildenhall|52.3650|0.4808|-|P||Q772162
+US|1|レイクンヒース|RAF Lakenheath|52.4094|0.5611|-|P||Q285198
+US|1|アヴィアーノ|Aviano Air Base|46.0314|12.5969|-|P||Q790794
+US|1|インジルリク|Incirlik Air Base|37.0019|35.4258|-|P||Q1083424
+US|1|アル・ウデイド|Al Udeid Air Base|25.1186|51.3186|-|P||Q542588
+US|1|チェリーポイント|Marine Corps Air Station Cherry Point|34.9008|-76.8808|-|P||Q1031594
+US|1|ミラマー|Marine Corps Air Station Miramar|32.8678|-117.1417|-|P||Q1029503
+US|1|ユマ|Marine Corps Air Station Yuma|32.6567|-114.6061|-|P||Q1030442
+US|0|フォート・ブラッグ（旧フォート・リバティ）|Fort Bragg|35.1392|-78.9992|-|P||Q991369
+US|0|フォート・フッド（旧フォート・カヴァゾス）|Fort Hood|31.1397|-97.7658|-|P||Q783854
+US|0|フォート・キャンベル|Fort Campbell|36.6500|-87.4667|-|P||Q1385040
+US|0|フォート・スチュワート|Fort Stewart|31.8800|-81.6075|-|P||Q1438754
+US|0|フォート・ベニング（旧フォート・ムーア）|Fort Benning|32.3661|-84.9692|-|P||Q1438462
+US|0|フォート・カーソン|Fort Carson|38.7250|-104.7681|-|P||Q602739
+US|0|ルイス・マッコード統合基地 (JBLM)|Joint Base Lewis–McChord|47.0900|-122.5800|-|P||Q999280
+US|0|フォート・ドラム|Fort Drum|44.0542|-75.7869|-|P||Q1150555
+US|0|フォート・ブリス|Fort Bliss|31.8018|-106.4246|-|P||Q707110
+US|0|フォート・ライリー|Fort Riley|39.1000|-96.8167|-|P||Q1438701
+US|0|フォート・シル|Fort Sill|34.6711|-98.3897|-|P||Q1018681
+US|0|フォート・レオナード・ウッド|Fort Leonard Wood|37.7725|-92.1139|-|P||Q964399
+US|0|ウェストポイント|United States Military Academy|41.3925|-73.9575|-|P||Q9219
+US|0|レッドストーン兵器廠|Redstone Arsenal|34.6842|-86.6540|-|P||Q998938
+US|0|アバディーン|Aberdeen Proving Ground|39.4750|-76.1250|-|P||Q319506
+US|0|ピカティニー|Picatinny Arsenal|40.9387|-74.5725|-|P||Q5620894
+US|0|クアンティコ|Marine Corps Base Quantico|38.5019|-77.3058|-|P||Q1374564
+US|0|キャンプ・ペンドルトン|Marine Corps Base Camp Pendleton|33.2148|-117.3875|-|P||Q195334
+US|0|キャンプ・ルジューン|Marine Corps Base Camp Lejeune|34.5836|-77.3604|-|P||Q1479693
+US|0|29パームズ|Marine Corps Air Ground Combat Center Twentynine Palms|34.2317|-116.0617|-|P||Q2800091
+US|0|スコフィールド兵舎|Schofield Barracks|21.4978|-158.0633|-|P||Q2430708
+US|0|トビーハナ兵器廠|Tobyhanna Army Depot|41.1933|-75.4326|A|P||Q7811922
+US|7|エリア51（グルーム・レイク）|Area 51|37.2333|-115.8083|A|P||Q177397
+US|7|トノパー試験場（エリア52）|Tonopah Test Range Airport|37.7947|-116.7786|A|P||Q5659192
+US|7|ダグウェイ実験場|Dugway Proving Ground|40.2208|-112.7442|A|P||Q3041043
+US|7|ホワイトサンズ・ミサイル実験場|White Sands Missile Range|32.3800|-106.4800|A|U||Q1694811
+US|7|ネバダ核実験場|Nevada Test Site|37.1167|-116.0500|-|P||Q1344605
+US|7|ネバダ核実験場 エリア12|Area 12 (Nevada National Security Site)|37.1947|-116.1584|B|P||Q7284911
+US|7|ネリス エリア6|Area 6 (Nevada National Security Site)|36.9458|-116.0378|C|P||
+US|7|ヘレンデール（スカンクワークス）|Helendale Radar Cross Section Facility|34.7500|-117.3000|B|U||
+US|8|ラベン・ロック（サイトR）|Raven Rock Mountain Complex|39.7342|-77.4197|A|P||Q821195
+US|8|マウント・ウェザー|Mount Weather Emergency Operations Center|39.0630|-77.8890|A|P||Q1950803
+US|8|NSAフォート・ミード|Fort George G. Meade|39.1069|-76.7431|-|P||Q509549
+US|8|CIAラングレー|CIA Headquarters (Langley)|38.9517|-77.1467|-|P||Q5425102
+US|8|グリーンブライアー（プロジェクト・ギリシャ島）|Greenbrier bunker (Project Greek Island)|37.7846|-80.3089|A|P|x|Q7249116
+US|8|マウント・ポニー（カルペパー）|Mount Pony (Culpeper)|38.4431|-77.9731|A|P|x|Q6970825
+US|8|キャンプ・ピアリー（「ザ・ファーム」）|Camp Peary|37.3300|-76.6700|A|P||Q488929
+US|8|ハーベイ・ポイント|Harvey Point Defense Testing Activity|36.1000|-76.3300|B|P||Q5677501
+US|8|ウォレントン訓練センター|Warrenton Training Center|38.7335|-77.8297|B|P||Q7970676
+US|8|ブラッフデール（NSAデータセンター）|Utah Data Center|40.4270|-111.9340|A|P||Q12857142
+US|8|クニア（NSAハワイ）|Kunia Regional SIGINT Operations Center|21.4758|-158.0512|A|P||Q6444621
+US|8|シュガー・グローブ（旧NSA）|Sugar Grove Station|38.5150|-79.2800|A|P||Q7634818
+US|8|フォート・ワチュカ|Fort Huachuca|31.5554|-110.3498|A|P||Q1327004
+US|8|ブルーキューブ（オニヅカ宇宙軍施設）|Onizuka Air Force Station|37.4049|-122.0288|A|P|x|Q7093965
+US|8|ブラッサム・ポイント|Blossom Point Tracking Facility|38.4200|-77.1500|B|U||

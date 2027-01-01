@@ -22,5 +22,7 @@ LiveView live(const std::string& key, const std::string& stream);
 void liveTick();                    // 毎フレーム。使われなくなった映像を閉じる
 struct LiveStats { int open = 0, playing = 0; }; LiveStats liveStats();
 size_t jpegCut(std::string& buf, std::string& jpeg);        // MJPEGの受信途中のデータから、完結した最新の1枚を取り出す(単体テスト対象)
+void wait(const std::wstring& title);       // 音源を調べている間の表示
+void pause(bool on); bool paused(); double position(), duration(); void seek(double sec);      // duration は長さが決まっていない配信なら 0
 bool takeEnded();                   // 最後まで再生し終えた直後に一度だけ true
 }

@@ -70,5 +70,6 @@ struct Zoom { float k = 1, cx = 0.5f, cy = 0.5f; };       // 倍率と、中央�
 ImageState image(Rect r, const std::string& url, double refresh = 0, bool cover = false, Zoom z = {});
 void surface(Rect r, ID3D11Texture2D* t, float aspect, bool cover = false, Zoom z = {});     // 動画フレーム
 void scanlines(Rect r);
+void logo(Rect r, float alpha = 1);     // アプリのアイコン
 void caption(ID3D11Texture2D* target, float dpi, const std::wstring& s);      // 保存用画像の右下に出典を入れる(begin/end の外で呼ぶ)
 }

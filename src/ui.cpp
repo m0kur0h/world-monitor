@@ -23,7 +23,11 @@ float time() { return (float)(nowSec() - gT0); }
 static float gStep = 1;
 float step() { return gStep; }
 
+// 文字の配置は毎回作ると重いので、同じものは使い回す
+struct Laid { ComPtr<IDWriteTextLayout> l; std::wstring s; unsigned used = 0; }; static std::unordered_map<uint64_t, Laid> gLaid; static std::unordered_map<uint64_t, std::pair<std::wstring, float>> gWidth; static unsigned gFrameNo = 0;
+static uint64_t hashOf(const std::wstring& s, std::initializer_list<int> more) { uint64_t h = 1469598103934665603ull; for (wchar_t c : s) h = (h ^ c) * 1099511628211ull; for (int k : more) h = (h ^ (uint32_t)k) * 1099511628211ull; return h; }
 bool setLocale(const std::string& loc) {
+    gLaid.clear(); gWidth.clear();
     ComPtr<IDWriteFontCollection> fc; gDw->GetSystemFontCollection(&fc); auto pick = [&](std::initializer_list<const wchar_t*> n) { for (auto* f : n) { UINT32 i; BOOL ok = FALSE; if (fc && SUCCEEDED(fc->FindFamilyName(f, &i, &ok)) && ok) return f; } return *n.begin(); };
     const wchar_t *t = pick({ L"Segoe UI Variable Text", L"Segoe UI" }), *d = pick({ L"Segoe UI Variable Display", L"Segoe UI" }), *ic = pick({ L"Segoe Fluent Icons", L"Segoe MDL2 Assets" });
     const auto N = DWRITE_FONT_WEIGHT_NORMAL, S = DWRITE_FONT_WEIGHT_SEMI_BOLD; struct { const wchar_t* n; float s; DWRITE_FONT_WEIGHT w; } f[FontCount] = { { t, 11, N }, { t, 12.5f, N }, { t, 14, S }, { t, 12.5f, N }, { d, 20, S }, { t, 13, S }, { d, 19, S }, { d, 30, S }, { ic, 15, N }, { ic, 20, N } };
@@ -53,7 +57,7 @@ void begin(ID3D11Texture2D* t, float dpi) {
 void end() {
     gDc->EndDraw(); gDc->SetTarget(nullptr);
     if (!gFocusSeen || in.esc) gFocus.clear();
-    gBlockPrev = gBlock;
+    gBlockPrev = gBlock; if (++gFrameNo % 120 == 0) for (auto i = gLaid.begin(); i != gLaid.end();) i = gFrameNo - i->second.used > 90 ? gLaid.erase(i) : std::next(i);
     static double sweep = 0;
     if (nowSec() - sweep > 5) { sweep = nowSec(); std::lock_guard<std::mutex> l(gImgM);
         for (auto i = gImg.begin(); i != gImg.end();) i = !i->second.busy && nowSec() - i->second.used > 90 ? gImg.erase(i) : std::next(i); }
@@ -82,16 +86,18 @@ void polyline(const std::vector<D2D1_POINT_2F>& p, uint32_t c, float w, float to
 }
 void text(Rect r, const std::wstring& raw, Font f, uint32_t c, Align a, bool wrap, float alpha) {
     const std::wstring& s = i18n::tr(raw); if (s.empty() || r.w <= 0 || r.h <= 0) return;
+    uint64_t key = hashOf(s, { f, a, wrap, (int)(r.w * 8), (int)(r.h * 8) }); Laid& q = gLaid[key]; q.used = gFrameNo;
+    if (q.l && q.s == s) { gDc->DrawTextLayout({ r.x, r.y }, q.l.Get(), br(c, alpha), D2D1_DRAW_TEXT_OPTIONS_CLIP | D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT); return; }
     auto* t = gFmt[f].Get();
     t->SetTextAlignment(a == Left ? DWRITE_TEXT_ALIGNMENT_LEADING : a == Center ? DWRITE_TEXT_ALIGNMENT_CENTER : DWRITE_TEXT_ALIGNMENT_TRAILING);
     t->SetWordWrapping(wrap ? DWRITE_WORD_WRAPPING_WRAP : DWRITE_WORD_WRAPPING_NO_WRAP); t->SetParagraphAlignment(wrap ? DWRITE_PARAGRAPH_ALIGNMENT_NEAR : DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-    gDc->DrawText(s.c_str(), (UINT32)s.size(), t, rc(r), br(c, alpha), D2D1_DRAW_TEXT_OPTIONS_CLIP | D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT);
+    q.s = s; q.l.Reset(); if (SUCCEEDED(gDw->CreateTextLayout(s.c_str(), (UINT32)s.size(), t, r.w, r.h, &q.l))) gDc->DrawTextLayout({ r.x, r.y }, q.l.Get(), br(c, alpha), D2D1_DRAW_TEXT_OPTIONS_CLIP | D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT);
 }
 float textWidth(const std::wstring& raw, Font f) {
-    const std::wstring& s = i18n::tr(raw);
+    const std::wstring& s = i18n::tr(raw); if (gWidth.size() > 6000) gWidth.clear(); auto& q = gWidth[hashOf(s, { f })]; if (q.first == s && !s.empty()) return q.second;
     ComPtr<IDWriteTextLayout> l; DWRITE_TEXT_METRICS m{}; gFmt[f]->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
     if (FAILED(gDw->CreateTextLayout(s.c_str(), (UINT32)s.size(), gFmt[f].Get(), 4000, 100, &l))) return 0;
-    l->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING); l->GetMetrics(&m); return m.widthIncludingTrailingWhitespace;
+    l->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING); l->GetMetrics(&m); q = { s, m.widthIncludingTrailingWhitespace }; return q.second;
 }
 void clip(Rect r) { gDc->PushAxisAlignedClip(rc(r), D2D1_ANTIALIAS_MODE_ALIASED); if (!gClips.empty()) { Rect c = gClips.back(); float x = std::max(r.x, c.x), y = std::max(r.y, c.y); r = { x, y, std::min(r.r(), c.r()) - x, std::min(r.b(), c.b()) - y }; } gClips.push_back(r); }
 void unclip() { gDc->PopAxisAlignedClip(); gClips.pop_back(); }
@@ -110,7 +116,7 @@ void panel(Rect r, const std::wstring& title, const std::wstring& note) {
 }
 bool button(Rect r, const std::wstring& s, bool active, uint32_t c) {
     bool h = hot(r); if (active && c == Accent) { fill(r, c, h ? 1.f : 0.88f); } else { fill(r, active ? c : h ? Line : Raise, active ? 0.18f : 0.9f); stroke(r, active ? c : h ? 0x3F3F46 : Line, active ? 0.6f : 1); }
-    text({ r.x + 5, r.y, r.w - 10, r.h }, s, Small, active ? White : h ? White : c == Accent || c == Dim ? Text : c, Center); return clicked(r);
+    bool tight = textWidth(s, Small) > r.w - 10; float p = tight ? 2.f : 5.f; text({ r.x + p, r.y, r.w - 2 * p, r.h }, s, tight ? Tiny : Small, active ? White : h ? White : c == Accent || c == Dim ? Text : c, Center); return clicked(r);
 }
 bool iconButton(Rect r, const wchar_t* g, uint32_t c) { bool h = hot(r); if (h) fill(r, Line, 1); float x = r.x + r.w / 2, y = r.y + r.h / 2; if (*g == 0xE8BB) { line(x - 4.5f, y - 4.5f, x + 4.5f, y + 4.5f, h ? White : c); line(x - 4.5f, y + 4.5f, x + 4.5f, y - 4.5f, h ? White : c); } else text(r, g, Icon, h ? White : c, Center); return clicked(r); }
 bool toggle(Rect r, bool& v) {
@@ -192,6 +198,11 @@ void surface(Rect r, ID3D11Texture2D* t, float aspect, bool cover, Zoom z) {
 void caption(ID3D11Texture2D* t, float dpi, const std::wstring& s) {
     ComPtr<IDXGISurface> f; ComPtr<ID2D1Bitmap1> b; if (s.empty() || FAILED(t->QueryInterface(IID_PPV_ARGS(&f))) || FAILED(gDc->CreateBitmapFromDxgiSurface(f.Get(), D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE), dpi, dpi), &b))) return;
     gDc->SetTarget(b.Get()); gDc->SetDpi(dpi, dpi); gDc->BeginDraw(); auto z = b->GetSize(); float w = std::min(textWidth(s, Small) + 20, z.width - 16); Rect r{ z.width - w - 8, z.height - 30, w, 22 }; fill(r, Bg, 0.6f); text({ r.x + 10, r.y, r.w - 12, r.h }, s, Small, White); gDc->EndDraw(); gDc->SetTarget(nullptr);
+}
+void logo(Rect r, float alpha) {
+    static ComPtr<ID2D1Bitmap1> b; static bool tried = false;
+    if (!tried) { tried = true; HRSRC h = FindResourceW(nullptr, L"APPLOGO", RT_RCDATA); HGLOBAL g = h ? LoadResource(nullptr, h) : nullptr; feeds::Texture t; if (g && feeds::decodeImage(std::string((const char*)LockResource(g), SizeofResource(nullptr, h)), t)) { for (auto& p : t.px) { uint32_t a = p >> 24; p = a << 24 | ((p >> 16 & 255) * a / 255) << 16 | ((p >> 8 & 255) * a / 255) << 8 | (p & 255) * a / 255; } gDc->CreateBitmap({ (UINT32)t.w, (UINT32)t.h }, t.px.data(), t.w * 4, D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_NONE, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED)), &b); } }
+    if (b) gDc->DrawBitmap(b.Get(), rc(r), alpha, D2D1_INTERPOLATION_MODE_HIGH_QUALITY_CUBIC); else round(r, 8, Accent, alpha);
 }
 void scanlines(Rect r) { if (gScan) gDc->FillRectangle(rc(r), gScan.Get()); }
 }

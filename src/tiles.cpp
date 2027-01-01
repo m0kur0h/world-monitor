@@ -1,5 +1,6 @@
 #include "tiles.h"
 #include "net.h"
+#include <map>
 #include <set>
 #include <thread>
 using namespace DirectX;
@@ -93,6 +94,12 @@ bool pickImage(const World& world, int z, int x, int y, feeds::Texture& out, int
     for (int b : { kBaseZ, kVtBase }) { if (b >= z) continue; int d = z - b; feeds::Texture t; if (!pickBase(b, x >> d, y >> d, t, prov, miss)) continue; out = tilemath::enlarge(t, d, x & ((1 << d) - 1), y & ((1 << d) - 1)); synth = true; return !out.px.empty(); }
     net |= miss; return false;
 }
+// 昔の写真を1枚読む。ない場所は今の写真と見間違えないよう、しま模様にする
+bool loadEra(int era, int z, int x, int y, feeds::Texture& t, bool& net, bool& none) {
+    auto& e = kEras[era - 1]; int r = z < e.z0 ? -1 : fetch(urlFor(e.url, z, x, y), "era" + std::to_string(era) + "_" + std::to_string(z) + "_" + std::to_string(x) + "_" + std::to_string(y), t); if (r == 0) { net = true; return false; }
+    auto stripe = [](size_t i) { return ((i % 256 + i / 256) >> 4) & 1 ? 0xFF1B2230u : 0xFF151B27u; }; auto bad = [&](uint32_t p) { uint32_t a = p >> 16 & 255, b = p >> 8 & 255, c = p & 255; return p >> 24 < 128 || (p & 0xFCFCFC) == 0xFCFCFC || (!e.japan && a + b + c < 5); };
+    size_t n = 0; if (r == 1 && t.w == 256 && t.h == 256) for (uint32_t p : t.px) n += bad(p); else n = 65536; none = n > 65536 * 97 / 100; if (none) { t.w = t.h = 256; t.px.assign(65536, 0); } if (none || n > 2600) for (size_t i = 0; i < 65536; i++) if (none || bad(t.px[i])) t.px[i] = stripe(i); return true;
+}
 // 古いタイルから消して容量を抑える
 void prune() {
     struct F { std::wstring n; uint64_t t, s; }; std::vector<F> v; uint64_t sum = 0; WIN32_FIND_DATAW f; std::wstring d = cacheDir(); HANDLE h = FindFirstFileW((d + L"\\*").c_str(), &f); if (h == INVALID_HANDLE_VALUE) return;
@@ -102,7 +109,16 @@ void prune() {
 }
 }
 
+const std::vector<Era> kEras = {
+    { L"1945〜1950年頃", "https://cyberjapandata.gsi.go.jp/xyz/ort_USA10/{z}/{x}/{y}.png", 10, 17, L"国土地理院 空中写真 (1945〜1950年頃)", true },
+    { L"1961〜1969年頃", "https://cyberjapandata.gsi.go.jp/xyz/ort_old10/{z}/{x}/{y}.png", 10, 17, L"国土地理院 空中写真 (1961〜1969年頃)", true },
+    { L"1974〜1978年頃", "https://cyberjapandata.gsi.go.jp/xyz/gazo1/{z}/{x}/{y}.jpg", 10, 17, L"国土地理院 空中写真 (1974〜1978年頃)", true },
+    { L"1987〜1990年頃", "https://cyberjapandata.gsi.go.jp/xyz/gazo4/{z}/{x}/{y}.jpg", 10, 17, L"国土地理院 空中写真 (1987〜1990年頃)", true },
+    { L"1989年", "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/1989-12-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpg", 2, 12, L"NASA GIBS / USGS Landsat (1989)", false },
+    { L"1999年", "https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/1999-12-01/GoogleMapsCompatible_Level12/{z}/{y}/{x}.jpg", 2, 12, L"NASA GIBS / USGS Landsat (1999)", false },
+};
 namespace tilemath {
+double areaKm2(const std::vector<std::pair<double, double>>& p) { if (p.size() < 3) return 0; double s = 0; for (size_t i = 0; i < p.size(); i++) { auto &a = p[i], &b = p[(i + 1) % p.size()]; double d = std::remainder(b.second - a.second, 360.0) * kDeg; s += 2 * atan2(tan(d / 2) * (sin(a.first * kDeg / 2) * cos(b.first * kDeg / 2) + cos(a.first * kDeg / 2) * sin(b.first * kDeg / 2)), cos(a.first * kDeg / 2) * cos(b.first * kDeg / 2) + sin(a.first * kDeg / 2) * sin(b.first * kDeg / 2)); } s = fabs(s); return std::min(s, 4 * kPi - s) * 6371.0072 * 6371.0072; }      // 各辺(大圏)と赤道の間の面積を足し引きする
 void tileOf(double la, double lo, int z, int& x, int& y) {
     la = std::clamp(la, -85.05, 85.05) * kDeg; double n = (double)(1u << z); lo = (lo + 180) / 360; lo -= floor(lo);
     x = std::clamp((int)(lo * n), 0, (int)n - 1); y = std::clamp((int)((1 - log(tan(la) + 1 / cos(la)) / kPi) / 2 * n), 0, (int)n - 1);
@@ -143,6 +159,12 @@ std::vector<std::array<int, 3>> areaTiles(double la, double lo, float alt, int m
         for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) v.push_back({ z, (x0 + i) % n, y0 + j }); }
     return v;
 }
+std::vector<float> elevations(const std::vector<std::pair<double, double>>& p, double km) {
+    int z = kDemMax; while (z > 3 && km / (40000.0 / (1 << z)) > 5) z--; std::map<std::pair<int, int>, feeds::Texture> t; std::vector<float> o;
+    for (auto& q : p) { int x, y; double lo = std::remainder(q.second, 360.0); tilemath::tileOf(q.first, lo, z, x, y); auto [i, fresh] = t.try_emplace({ x, y }); if (fresh) { std::string a = std::to_string(z), b = std::to_string(x), c = std::to_string(y); if (t.size() > 40 || fetch("https://s3.amazonaws.com/elevation-tiles-prod/terrarium/" + a + "/" + b + "/" + c + ".png", "dem_" + a + "_" + b + "_" + c + ".png", i->second) != 1 || i->second.w != 256 || i->second.h != 256) return {}; }
+        double a0, o0, a1, o1; tilemath::bounds(z, x, y, a0, o0, a1, o1); auto my = [](double la) { return log(tan(kPi / 4 + la * kDeg / 2)); }; double u = std::clamp((lo - o0) / (o1 - o0) * 256 - 0.5, 0.0, 254.999), v = std::clamp((my(a1) - my(q.first)) / (my(a1) - my(a0)) * 256 - 0.5, 0.0, 254.999); int a = (int)u, b = (int)v; double s = u - a, r = v - b; auto h = [&](int i2, int j) { return tilemath::terrarium(i->second.px[(size_t)j * 256 + i2]); }; o.push_back((float)std::max(0.0, (h(a, b) * (1 - s) + h(a + 1, b) * s) * (1 - r) + (h(a, b + 1) * (1 - s) + h(a + 1, b + 1) * s) * r)); }
+    return o;
+}
 void saveArea(double la, double lo, float alt) {
     int gen = ++gAreaGen; auto v = std::make_shared<std::vector<std::array<int, 3>>>(areaTiles(la, lo, alt, kMaxZ, 1000)); { std::lock_guard<std::mutex> l(gAM); gArea = { 0, (int)v->size(), 0, !v->empty() }; }
     auto next = std::make_shared<std::atomic<size_t>>(0); auto dems = std::make_shared<std::pair<std::mutex, std::set<std::array<int, 3>>>>();
@@ -159,7 +181,7 @@ void saveArea(double la, double lo, float alt) {
 }
 }
 
-bool Tiles::init(ID3D11Device* d) {
+bool Tiles::init(ID3D11Device* d, int workers) {
     dev_ = d; std::vector<uint16_t> ix; const int N = kGrid + 1;
     auto quad = [&](int a, int b, int c, int e) { for (int i : { a, b, c, c, b, e }) ix.push_back((uint16_t)i); };
     for (int y = 0; y < kGrid; y++) for (int x = 0; x < kGrid; x++) { int a = y * N + x; quad(a, a + N, a + 1, a + N + 1); }
@@ -167,8 +189,8 @@ bool Tiles::init(ID3D11Device* d) {
     edge([&](int i) { return i; }); edge([&](int i) { return kGrid * N + i; }); edge([&](int i) { return i * N; }); edge([&](int i) { return i * N + kGrid; });
     indexCount_ = (UINT)ix.size(); D3D11_BUFFER_DESC bd{ (UINT)(ix.size() * 2), D3D11_USAGE_IMMUTABLE, D3D11_BIND_INDEX_BUFFER }; D3D11_SUBRESOURCE_DATA sd{ ix.data() };
     if (FAILED(d->CreateBuffer(&bd, &sd, &ib_))) return false;
-    for (int i = 0; i < 12; i++) std::thread([this] { worker(); }).detach();
-    std::thread([] { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST); Sleep(30000); prune(); }).detach();
+    for (int i = 0; i < workers; i++) std::thread([this] { worker(); }).detach();
+    if (workers == 12) std::thread([] { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_LOWEST); Sleep(30000); prune(); }).detach();
     return true;
 }
 
@@ -181,13 +203,14 @@ void Tiles::worker() {
             size_t b = 0; for (size_t i = 1; i < queue_.size(); i++) if (queue_[i].prio < queue_[b].prio) b = i;
             w = queue_[b]; queue_[b] = queue_.back(); queue_.pop_back(); if (!busy_.insert(w.key << 1 | (uint64_t)w.dem).second) continue; active_++;
         }
-        Done d{ w.key, w.dem }; d.prov = -1; d.permanent = false; try { d.ok = w.dem ? loadDem(w.key, d) : loadImage(w.key, d); } catch (...) { d.ok = false; }
+        Done d{ w.key, w.dem }; d.prov = -1; d.permanent = false; d.era = w.era; try { d.ok = w.dem ? loadDem(w.key, d) : loadImage(w.key, d); } catch (...) { d.ok = false; }
         { std::lock_guard<std::mutex> l(m_); done_.push_back(std::move(d)); active_--; } cv_.notify_one();
     }
 }
 bool Tiles::loadImage(uint64_t key, Done& d) {
     int z, x, y; unkey(key, z, x, y); auto world = feeds::world.get(); bool net = false; int p = -1; feeds::Texture t;
-    if (pickImage(*world, z, x, y, t, p, net, d.synth)) {
+    bool got = d.era ? loadEra(d.era, z, x, y, t, net, d.synth) : pickImage(*world, z, x, y, t, p, net, d.synth); if (d.era) p = 0;
+    if (got) {
         if (p && !d.synth && z >= kBaseZ) { size_t n = 0; auto white = [](uint32_t v) { return (v & 0xFCFCFC) == 0xFCFCFC; }; for (auto v : t.px) n += white(v); if (n * 100 > t.px.size() * 4) for (auto& v : t.px) if (white(v)) v = 0; }     // 国境の外側の余白は下の画像を透かす
         std::vector<std::vector<uint32_t>> mip; mip.push_back(std::move(t.px)); std::vector<D3D11_SUBRESOURCE_DATA> sd; UINT w = (UINT)t.w;
         for (UINT s = w; s > 1; s /= 2) { auto& a = mip.back(); std::vector<uint32_t> b((size_t)(s / 2) * (s / 2)); for (UINT j = 0; j < s / 2; j++) for (UINT i = 0; i < s / 2; i++) { uint32_t q[4] = { a[(size_t)2 * j * s + 2 * i], a[(size_t)2 * j * s + 2 * i + 1], a[(size_t)(2 * j + 1) * s + 2 * i], a[(size_t)(2 * j + 1) * s + 2 * i + 1] }, o = 0; for (int k = 0; k < 32; k += 8) o |= (((q[0] >> k & 255) + (q[1] >> k & 255) + (q[2] >> k & 255) + (q[3] >> k & 255) + 2) / 4) << k; b[(size_t)j * (s / 2) + i] = o; } mip.push_back(std::move(b)); }
@@ -208,7 +231,7 @@ void Tiles::drain() {
     std::deque<Done> q; { std::lock_guard<std::mutex> l(m_); q.swap(done_); for (auto& d : q) busy_.erase(d.key << 1 | (uint64_t)d.dem); }
     double now = nowSec();
     for (auto& d : q) if (d.dem) { auto& e = dems_[d.key]; e.srv = d.srv; e.h = std::move(d.h); e.st = d.ok ? Ready : Failed; e.permanent = d.permanent; e.t = now; e.used = frame_; }
-        else { auto& e = imgs_[d.key]; e.srv = d.srv; e.st = d.ok ? Ready : Failed; e.permanent = d.permanent; e.t = now; e.prov = d.prov; e.synth = d.synth; e.used = frame_; }
+        else if (d.era == era_) { auto& e = imgs_[d.key]; e.srv = d.srv; e.st = d.ok ? Ready : Failed; e.permanent = d.permanent; e.t = now; e.prov = d.prov; e.synth = d.synth; e.used = frame_; }
 }
 void Tiles::evict() {
     auto cut = [&](auto& m, size_t keep) { if (m.size() <= keep) return; std::vector<std::pair<uint32_t, uint64_t>> v; for (auto& e : m) if (frame_ - e.second.used > 90) v.push_back({ e.second.used, e.first }); std::sort(v.begin(), v.end()); size_t n = std::min(v.size(), m.size() - keep * 3 / 4); for (size_t i = 0; i < n; i++) m.erase(v[i].second); };
@@ -251,7 +274,7 @@ int Tiles::maxZoomAt(double la, double lo) {
 }
 
 // ---------------------------------------------------------------- 選択
-void Tiles::want(uint64_t key, bool dem, double prio) { next_.push_back({ key, dem, prio }); }
+void Tiles::want(uint64_t key, bool dem, double prio) { next_.push_back({ key, dem, prio, dem ? 0 : era_ }); }
 void Tiles::visit(const TileView& v, int z, int x, int y, std::vector<TileDraw>& out) {
     Mesh& m = mesh(z, x, y); double pad = 9000 * v.heightK, rad = m.rad + pad, up = 1; float hc;
     if (z >= 8 && roughHeight((m.lat0 + m.lat1) / 2, (m.lon0 + m.lon1) / 2, hc)) { up = 1 + hc * v.heightK; rad = m.rad + std::min(pad, std::min(m.rad + 400 * v.heightK, (30 + 1.5 * m.rad * 6371000) * v.heightK)); }      // 標高が分かれば包む球を小さくできる
@@ -264,6 +287,7 @@ void Tiles::visit(const TileView& v, int z, int x, int y, std::vector<TileDraw>&
     if (roughHeight(nl, no, hm)) h = hm * v.heightK; dirOf(nl, no, p); double dx = p[0] * (1 + h) - v.eye[0], dy = p[1] * (1 + h) - v.eye[1], dz = p[2] * (1 + h) - v.eye[2], dist = std::max(1e-7, std::sqrt(dx * dx + dy * dy + dz * dz));
     double px = 2 * kPi * cos(nl * kDeg) / (1u << z) / dist * v.pxScale * v.detail; bool deeper = z < kSynth;
     if (z >= kBaseZ && z < kMaxZ) { for (int i = 1; i < kProvN; i++) if (m.provs >> i & 1 && z < kProv[i].maxZ) deeper = true; if (z > kBaseZ) { auto i = imgs_.find(keyOf(z, x, y)); if (i != imgs_.end() && i->second.st == Failed && i->second.permanent) deeper = false; } }
+    if (era_) { auto& e = kEras[era_ - 1]; deeper = z < e.z1; if (z >= e.z0) { auto i = imgs_.find(keyOf(z, x, y)); if (i != imgs_.end() && i->second.st == Ready && i->second.synth) deeper = false; } }
     if (deeper && px > 340 && out.size() < v.maxDraw) for (int i = 0; i < 4; i++) visit(v, z + 1, x * 2 + (i & 1), y * 2 + (i >> 1), out); else emit(v, m, z, x, y, dist, out);
 }
 void Tiles::emit(const TileView& v, Mesh& m, int z, int x, int y, double dist, std::vector<TileDraw>& out) {
@@ -283,6 +307,6 @@ void Tiles::emit(const TileView& v, Mesh& m, int z, int x, int y, double dist, s
 void Tiles::update(const TileView& v, std::vector<TileDraw>& out) {
     frame_++; world_ = feeds::world.get(); rough_ = feeds::texHeight.get(); drain(); if (frame_ % 60 == 0) evict(); next_.clear(); out.clear(); usedProv_ = 0; finest_ = 0;
     for (int y = 0; y < 1 << kRoot; y++) for (int x = 0; x < 1 << kRoot; x++) visit(v, kRoot, x, y, out); drawn_ = out.size();
-    credit_.clear(); for (int i = 0; i < kProvN; i++) if (usedProv_ >> i & 1) credit_ += (credit_.empty() ? L"" : L" / ") + std::wstring(kProv[i].credit);
+    credit_.clear(); for (int i = 0; i < kProvN; i++) if (usedProv_ >> i & 1) credit_ += (credit_.empty() ? L"" : L" / ") + std::wstring(kProv[i].credit); if (era_) credit_ = kEras[era_ - 1].credit;
     { std::lock_guard<std::mutex> l(m_); std::unordered_set<uint64_t> dup; queue_.clear(); for (auto& w : next_) { uint64_t k = w.key << 1 | (uint64_t)w.dem; if (!busy_.count(k) && dup.insert(k).second) queue_.push_back(w); } wants_ = queue_.size() + busy_.size(); } if (!next_.empty()) cv_.notify_all();
 }

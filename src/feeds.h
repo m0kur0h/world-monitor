@@ -1,8 +1,9 @@
 // 全データ源の取得と保持。UIは Snap/Lazy 経由の読み取りだけを行う。
 #pragma once
 #include "common.h"
-#include "orbit.h"
+#include "solar.h"
 #include <deque>
+#include <set>
 
 struct Ring { std::vector<std::pair<float, float>> p; float x0, y0, x1, y1; };   // (lon, lat)
 struct Country {
@@ -54,6 +55,18 @@ struct Channel { std::wstring name, category, quality; std::vector<std::string> 
 struct TvShow { std::wstring time, channel, title, episode; };
 struct Song { std::wstring title, artist, genre; std::string art, url, id; };
 struct Radio { std::wstring name, tags, codec; std::string url; };
+struct Approach { std::string des; std::wstring name; int id = 0; double t = 0, km = 0, kmMin = 0, speed = 0, h = 99, meters = 0; bool measured = false; };     // 地球に近づく小惑星。id = 位置を示せるときの番号
+struct StormPoint { float lat = 0, lon = 0; double t = 0; bool forecast = false; };
+struct StormZone { std::vector<std::pair<float, float>> ring; int level = 0; double t = 0; };      // 強風域 level 0: 60km/h以上 1: 90 2: 120
+struct Storm { std::string id, link; std::wstring name, alert, area; float lat = 0, lon = 0, wind = 0; double last = 0; std::vector<StormPoint> points; std::vector<std::vector<std::pair<float, float>>> track; std::vector<std::pair<float, float>> cone; std::vector<StormZone> zones; };
+struct Ash { std::wstring id, name, fir; std::string dir; int topFt = 0, speedKt = 0; double t0 = 0, t1 = 0; float lat = 0, lon = 0; std::vector<std::pair<float, float>> ring; };      // ring は (経度, 緯度)
+struct Volcano { std::wstring name, level; std::string color, link; float lat = 0, lon = 0; double t = 0; };
+struct Train { std::string id; std::wstring name, from, to, status, source; float lat = 0, lon = 0, speed = 0, heading = -1; double t = 0; };      // speed[km/h]と heading は不明なら負
+// 公開の地図と百科事典に載っている軍事施設。kind 0 陸上 1 航空 2 海軍 3 兵舎 4 レーダー・ミサイル 5 司令部 6 核・研究 7 試験場 8 情報・地下。op = 運用する国(分かるときだけ)。osm = OpenStreetMap に今ある
+// listed = src\sites.txt にもある。そのとき conf = 一覧にある確度(A B C、- は記載なし)、checked = 位置を公開情報と照合済み、closed = 閉鎖・跡地、alias = 一覧での日本語名
+struct Base { std::string id, iso, op, wiki; std::wstring name, nameEn, nameJa, by, alias; int kind = 0; float lat = 0, lon = 0; bool osm = false, listed = false, checked = false, closed = false; char conf = 0;
+    bool sure() const { return !closed && (osm || conf == 'A' || (conf == '-' && checked)); } };
+struct WikiPage { std::wstring title, text; std::string image, url; float lat = 0, lon = 0; bool place = false; };
 struct Status { std::wstring name, note; double t = 0; int state = 0; };   // state 0待機 1正常 2異常
 
 struct AiModel { std::wstring name, org, country, access; std::string date; float score = 0, lo = 0, hi = 0; double in = -1, out = -1; int ctx = 0; float arena = 0; int rank = 0; };   // 料金は100万トークンあたりのドル
@@ -94,14 +107,39 @@ extern Snap<double> radarTime;
 extern Snap<std::vector<AiModel>> aiModels;             // 能力指数の高い順
 extern Snap<std::map<std::string, Air>> air;
 extern Snap<std::vector<Aurora>> aurora;
-extern std::atomic<bool> radarWanted, shipsWanted, auroraWanted;
+extern std::atomic<bool> radarWanted, shipsWanted, auroraWanted, spaceWanted;
+extern Snap<solar::Ephem> ephem;                        // 天体と探査機の位置(これから数日分)
 std::vector<Hazard> parseHazards(const std::string& json);
 std::vector<Aurora> parseAurora(const std::string& json);
+// feeds_more.cpp
+extern Snap<std::vector<solar::SmallBody>> smallBodies;       // 彗星、続けて小惑星
+extern Snap<std::vector<Approach>> approaches;          // 接近する順
+extern Snap<std::vector<Storm>> storms;
+extern Snap<std::vector<Ash>> ashes;
+extern Snap<std::vector<Volcano>> volcanoes;
+extern Snap<std::vector<Train>> trains;
+extern Snap<std::vector<Ship>> shipsNorth;
+extern Snap<std::map<std::string, double>> rates;       // 1米ドルあたり
+extern std::atomic<bool> trainsWanted, basesWanted;
+extern Snap<std::vector<Base>> bases;
+std::vector<Base> parseBases(const std::string& osm, const std::string& wikidata, const World& w, const std::string& list = "");      // list = src\sites.txt の内容
+std::vector<Approach> parseApproaches(const std::string& json);
+bool parseSmallBody(const std::string& json, solar::SmallBody& b);
+std::vector<solar::SmallBody> parseComets(const std::string& json);
+bool parseStorm(const std::string& json, Storm& s);
+std::vector<Ash> parseAsh(const std::string& json, double now);
+std::vector<Train> parseGtfsRt(const std::string& data, const std::set<std::string>& rail);      // rail: 路線番号の先頭3文字。空ならすべて
+std::vector<Ship> parseNorway(const std::string& json, double now);
+std::shared_ptr<const std::vector<WikiPage>> wiki(const std::string& q, const std::string& lang, bool& busy);
+std::shared_ptr<const std::vector<Track>> trending(const std::string& genre, bool& busy);      // 最後まで聴ける人気曲
+std::vector<Track> searchMixter(const std::string& q);  // ブロックする
 
 struct Texture { int w = 0, h = 0; std::vector<uint32_t> px; };   // BGRA
 struct Patch { Texture tex; float lon0, lat0, lonSpan, latSpan; };
 // メインスレッドが受け取ってGPUへ転送する
 extern Snap<std::shared_ptr<Texture>> texDay, texNight, texLive, texRain;
+constexpr int kBodyTex = solar::BodyCount + 1;          // 最後は土星の環
+extern Snap<std::shared_ptr<Texture>> texBody[kBodyTex];
 extern Snap<std::shared_ptr<std::vector<float>>> texHeight;       // 2048x1024 [m]
 extern Snap<std::shared_ptr<Patch>> texPatch;
 extern const int kHgtW, kHgtH;

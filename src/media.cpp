@@ -37,7 +37,7 @@ void stop() {
     if (gEng) { ComPtr<IMFMediaEngine> e; e.Swap(gEng); post([e] { e->Shutdown(); }); }     // 通信待ちで画面を止めない
 }
 void play(const std::string& url, const std::wstring& t) {
-    stop();
+    stop(); gTitle = t;
     if (!gFac || (url.rfind("http://", 0) != 0 && url.rfind("https://", 0) != 0)) { gState = 3; gErr = 4; return; }
     ComPtr<IMFAttributes> a; auto n = Make<Notify>(); n->serial = gSerial; gTitle = t;
     MFCreateAttributes(&a, 3); a->SetUnknown(MF_MEDIA_ENGINE_CALLBACK, n.Get()); a->SetUnknown(MF_MEDIA_ENGINE_DXGI_MANAGER, gMgr.Get()); a->SetUINT32(MF_MEDIA_ENGINE_VIDEO_OUTPUT_FORMAT, DXGI_FORMAT_B8G8R8A8_UNORM);
@@ -45,6 +45,12 @@ void play(const std::string& url, const std::wstring& t) {
     gState = 1; gEng->SetVolume(gVol); gEng->SetAutoPlay(TRUE);
     BSTR b = SysAllocString(W(url).c_str()); gEng->SetSource(b); SysFreeString(b); gEng->Play();
 }
+void wait(const std::wstring& t) { stop(); gTitle = t; gState = 1; }
+void pause(bool on) { if (!gEng) return; if (on) gEng->Pause(); else gEng->Play(); }
+bool paused() { return gEng && gEng->IsPaused(); }
+double position() { return gEng ? gEng->GetCurrentTime() : 0; }
+double duration() { double d = gEng ? gEng->GetDuration() : 0; return std::isfinite(d) && d > 0 ? d : 0; }
+void seek(double s) { if (gEng) gEng->SetCurrentTime(std::max(0.0, s)); }
 void setVolume(float v) { gVol = std::clamp(v, 0.f, 1.f); if (gEng) gEng->SetVolume(gVol); }
 float volume() { return gVol; }
 bool hasVideo() { return gFrame; }
