@@ -32,7 +32,7 @@ There is no prebuilt executable in this repository, so build it yourself.
 
 **You need**
 
-- Windows 11 (the only version it has been tested on) and a GPU that supports Direct3D 11
+- Windows 10 or 11 (tested on Windows 11 and Windows 10 22H2) and a GPU that supports Direct3D 11
 - Visual Studio 2022 with the "Desktop development with C++" workload
 - An internet connection
 
@@ -59,12 +59,12 @@ You can change the display language on the Settings screen (設定). Translation
 
 | Input | Action |
 |---|---|
-| Left drag / wheel | Rotate the globe / zoom towards the mouse pointer (down to about 250 m) |
+| Left drag / wheel | Rotate the globe / zoom towards the mouse pointer (down to about 250 m, or about 1.7 km where only 10 m imagery exists) |
 | + / − / 3D / North buttons, bottom right | Zoom in or out, tilt for a 3D view, turn north up |
 | Right drag | Tilt and turn the view (terrain looks three-dimensional when zoomed in). In the aircraft view, orbit the aircraft |
 | Click | Select an aircraft, satellite, ship, airport, camera, earthquake, disaster or country |
 | Buttons at the bottom | Show or hide trails, airports, ships, disasters, rain, submarine cables and other layers |
-| Ctrl+K | Search everything: countries, flights, satellites, airports, ships, cameras, TV channels, coins, AI models and screens |
+| Ctrl+K | Search everything: countries, flights, satellites, airports, ships, cameras, TV channels, coins, AI models and screens. Coordinates such as `35.68, 139.76` also work |
 | ☆ (top right of the details panel) | Add to favorites |
 | Time machine | Replay up to one hour of the aircraft movement received since start, at 10x to 300x speed |
 | "Enlarge" / "Full screen" on TV | Show the video large in the centre / across the whole screen. Wheel zooms up to 12x, drag moves, double-click toggles full screen, Esc goes back. "Back" and "Next" switch between channels of the same country |
@@ -91,7 +91,8 @@ You can change the display language on the Settings screen (設定). Translation
 | Cyber | Vulnerabilities known to be exploited, submarine cable map | US CISA, TeleGeography (CC BY-NC-SA 3.0) | 3 h / 30 days |
 | Rain (layer) | Worldwide rain radar | RainViewer | About 10 min |
 | Social watch | X / TikTok / Discord, alert keywords | Each service's official API | See below |
-| Alerts & favorites | Alerts for prices, aircraft, earthquakes and satellite passes. Also shown as Windows notifications, and active while minimized | The data above | Checked every 2 s |
+| Alerts & favorites | Alerts for prices, aircraft, earthquakes, satellite passes, geomagnetic storms (Kp index) and disasters (by word). Also shown as Windows notifications, and active while minimized | The data above | Checked every 2 s |
+| Map tools | Save 4K / 8K images, imagery detail, save an area in advance, measure distance, aurora forecast, save places | NOAA SWPC (aurora) | 10 min (aurora) |
 | Settings | Language, accent color, units, effects, sounds, service used to open full songs | - | - |
 
 ## Terrain and imagery
@@ -103,11 +104,17 @@ When you zoom in, the app loads only the imagery and elevation detail the view n
 | Japan | Geospatial Information Authority of Japan (国土地理院) | 0.5 m |
 | France, Spain, Netherlands, Switzerland, Austria, Czechia, Poland, Estonia, Hong Kong, Taiwan | IGN, PNOA, PDOK, swisstopo, basemap.at, ČÚZK, GUGiK, Maa-amet, 地政總署, 國土測繪中心 | 0.5 m |
 | Northern Belgium, North Rhine-Westphalia (Germany), New South Wales and Queensland (Australia) | Digitaal Vlaanderen, Geobasis NRW, NSW Spatial Services, Queensland | 0.5 m |
+| Tasmania (Australia) | theLIST (Land Tasmania) | 0.5 m |
+| Denmark, Portugal, Hungary, Romania, Slovakia, Latvia, Lithuania, Croatia, Cyprus, Malta, Montenegro, Albania, Liechtenstein, Luxembourg, the rest of Germany and Belgium | [VersaTiles](https://versatiles.org/sources/) (public aerial photos of each country) | About 1 m |
 | United States | USGS | 2 m |
-| Everywhere else | Sentinel-2 cloudless 2024 (EOX, CC BY-NC-SA 4.0, contains modified Copernicus Sentinel data) | 10 m |
+| Everywhere else | Sentinel-2 cloudless 2024 (EOX, CC BY-NC-SA 4.0, contains modified Copernicus Sentinel data). Sentinel-2 from VersaTiles when EOX cannot be reached | 10 m (VersaTiles: about 20 m) |
 
 - The imagery was captured in the past and is not live. Capture dates vary by place.
-- Where only 10 m imagery exists, zooming stops before the picture becomes too coarse.
+- Where only 10 m imagery exists, the picture is enlarged smoothly. This makes it easier to view but adds no detail that was not captured.
+- EOX requires TLS 1.3, which Windows 10 cannot use. The app then switches to VersaTiles automatically.
+- Saving in 4K (3840×2160) or 8K (7680×4320) works everywhere. This is the output size; the detail of the photos themselves is as listed above. Images are saved in `Pictures\WORLD MONITOR` with the imagery credits.
+- On a slow connection, the app shows coarse imagery first and downloads fewer tiles at once. "Data saver" always works this way.
+- "Save this area" downloads up to 1,000 tiles for the area on screen in advance. Saved areas can be viewed without a connection.
 - Buildings appear flat within the photos, not as 3D models.
 - Elevation: Terrain Tiles (AWS / Mapzen), and elevation tiles from the Geospatial Information Authority of Japan for Japan.
 - Up to 2 GB of downloaded imagery is kept in `data\cache\tiles`; the oldest files are deleted first.
