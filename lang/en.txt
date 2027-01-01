@@ -560,3 +560,43 @@ TV channels (iptv-org)
 Full screen
 Exit full screen
 Double-click for full screen, wheel to zoom
+Map tools
+Save this map as an image
+Open folder
+Save as it is now
+Cancel
+Include aircraft, camera and other markers
+Loading detailed imagery… %d to go
+Saves once all imagery has loaded. It cannot be sharper than the source imagery.
+Imagery detail
+Speed %.1f Mbps
+Data saver
+Standard
+High detail
+Slow-connection mode: showing coarse imagery first, with fewer downloads at once.
+On a slow connection, coarse imagery is shown first automatically.
+View offline
+Stop saving
+Save this area
+%d tiles failed. Press again to fetch only the missing ones.
+Saves imagery and elevation for up to 1,000 tiles. Smaller areas are saved in finer detail.
+Measure distance
+Measuring: click the map
+Start measuring
+Clear
+Show aurora forecast on the globe
+Source: NOAA SWPC. Redder means more likely
+Save a place
+Name (blank: country and coordinates)
+Go to these coordinates
+Could not save the image
+Saving the image…
+Saved: 
+Distance 
+Click points to measure (Esc to finish)
+Geomagnetic storm Kp %.1f  (threshold %.1f)
+e.g. 5 (Kp index; 5 or more is a storm)
+e.g. volcano, storm, Iceland
+Aurora forecast (NOAA)
+Idle (starts when aurora is shown)
+Received %s
