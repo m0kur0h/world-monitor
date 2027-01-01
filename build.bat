@@ -15,7 +15,7 @@ if errorlevel 1 exit /b 1
 cl %FLAGS% /Fo:build\obj\ src\*.cpp /Fe:build\obj\WorldMonitor.exe /link build\obj\lang.res /SUBSYSTEM:WINDOWS
 if errorlevel 1 exit /b 1
 if /i "%~1"=="test" (
-  cl %FLAGS% /Fo:build\tobj\ tests\tests.cpp /Fe:build\tests.exe /link build\obj\common.obj build\obj\net.obj build\obj\orbit.obj build\obj\feeds.obj build\obj\i18n.obj build\obj\media.obj build\obj\tiles.obj user32.lib oleaut32.lib
+  cl %FLAGS% /Fo:build\tobj\ tests\tests.cpp /Fe:build\tests.exe /link build\obj\common.obj build\obj\net.obj build\obj\orbit.obj build\obj\solar.obj build\obj\satmodel.obj build\obj\feeds.obj build\obj\feeds_more.obj build\obj\i18n.obj build\obj\media.obj build\obj\tiles.obj user32.lib oleaut32.lib
   if errorlevel 1 exit /b 1
   build\tests.exe
   if errorlevel 1 exit /b 1
