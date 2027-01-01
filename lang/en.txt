@@ -108,7 +108,7 @@ Satellite
 Hologram
 Auto-rotate
 Reset view
-Time machine
+Playback
 Go live
 Terrain height
 Camera wall
@@ -600,3 +600,427 @@ e.g. volcano, storm, Iceland
 Aurora forecast (NOAA)
 Idle (starts when aurora is shown)
 Received %s
+Solar system
+Sun
+Mercury
+Venus
+Earth
+Mars
+Jupiter
+Saturn
+Uranus
+Neptune
+Pluto
+Moon
+%.2f s
+%d min %02d s
+%d h %02d min
+Live positions from NASA JPL orbit data, recalculated every frame. Sizes and distances are to scale.
+JPL data received for %d / %d. Planets and the Moon use an approximate formula until theirs arrives.
+Search bodies and probes (e.g. Mars, Voyager)
+Star
+Dwarf planet
+Planet
+Probes
+Probe near %s
+Light: 
+Receiving position data.
+View in solar system
+View from Earth
+Distance from Earth
+Light travel time
+Distance from the Sun
+Speed (vs %s)
+From center of %s
+Mean radius
+Illuminated / age
+Calculated at
+Position source
+Approximate formula
+Solar system mode
+Center %s   viewed from %s
+Whole
+Inner
+Moon
+Orbits
+Names
+Back to Earth
+Drag to rotate, wheel to zoom, click a selected body again to center it
+Solar system (JPL)
+Moon and planet images
+%d / %d bodies and probes
+%d images
+No connection
+Not receiving (showing saved data)
+You are here
+Moon of Earth
+Ceres
+Vesta
+Pallas
+Eros
+Apophis
+Bennu
+Ryugu
+Itokawa
+%d approaching asteroids / %d comets
+%d active
+No active storms
+%d ash advisories
+Idle (starts with the train layer)
+Train %d
+%d trains / %d regions
+%d ships (Norwegian coast)
+%d currencies
+Asteroids & comets (JPL)
+Cyclones (GDACS)
+Volcanic ash (SIGMET)
+Train positions
+Ships (Norway)
+Exchange rates
+Trains
+Utilities
+%.2f × 10¹²
+%.2f × 10⁸
+%.1f × 10⁴
+Volcanic ash
+Show the Norwegian coast
+AIS signals published by the Finnish and Norwegian authorities. They cover the Baltic Sea, the North Sea and the Norwegian coast. Worldwide AIS is paid or needs an account, so it is not included.
+Planets & moons
+Small bodies
+Moon of %s
+Launch soon
+Asteroid flyby
+Chime
+Bell
+Alarm
+Sonar
+Silent
+Launch in %d min  %s
+Asteroid %s approaching at %.2f lunar distances
+Copied
+e.g. 30 (minutes before launch)
+e.g. 1 (within this many lunar distances)
+Sound for “%s”
+Muted in Settings
+%.0f min before
+Within %.1f lunar distances
+Images
+Measure
+Old photos
+Places
+Open links inside the app
+Predicted brightness
+mag %.1f
+Diameter
+Diameter (estimated from brightness)
+About %.0f m
+Perihelion / eccentricity
+Orbital period
+%.1f years
+Next perihelion
+Perihelion
+Closest to Earth
+  %.2f lunar distances
+Computed from NASA JPL orbital elements
+The surface pattern is illustrative, not real terrain.
+Exit close-up
+Close-up view
+The 3D shape is a typical one for this type, drawn larger than life so you can see it.
+Close
+Storms/ash
+Io
+Europa
+Ganymede
+Callisto
+Mimas
+Enceladus
+Tethys
+Dione
+Rhea
+Titan
+Iapetus
+Phobos
+Deimos
+Titania
+Oberon
+Triton
+Charon
+Quadrantids
+Lyrids
+Eta Aquariids
+Southern Delta Aquariids
+Alpha Capricornids
+Perseids
+Draconids
+Orionids
+Southern Taurids
+Northern Taurids
+Leonids
+Geminids
+Ursids
+Area
+Click three or more points to get the area
+Could not export
+Distance
+Area
+Measure on the map
+%d points
+Finish adding points
+Add points
+Undo one
+Press “Add points”, then click along the map
+Perimeter
+In Tokyo Domes
+%.1f
+Loading the elevation profile…
+Could not load the elevation profile
+Elevation %.0f – %.0f m   total climb about %.0f m (estimated from terrain data)
+Saved routes and areas
+Name to save as
+Export as GPX to use it in other map apps and GPS devices.
+Compare with old photos
+Comparing
+Splits the map: the old photo on the left, today's on the right. Drag the divider to move it.
+Off
+Aerial photos of Japan
+GSI Japan
+Satellite images of the world
+Aerial photos exist only where they were taken; stripes mark the gaps. The satellite images resolve about 30 m, which suits changes in cities, lakes and forests.
+Now
+Photos from this period cover Japan only
+Zoom in to see the old photos
+Comets
+Asteroids
+About %.1f km
+By date
+By distance
+Asteroids approaching Earth (60 days)
+Distances are also given in lunar distances (384,000 km). Diameters are estimated from brightness. A blue mark means you can see the position in solar system mode. Source: NASA JPL
+%.2f lunar distances
+Comets near the Sun (brightest first)
+Magnitudes are predictions and can differ a lot from reality. Below 6 is visible to the naked eye in a dark sky; up to about 10 needs binoculars or a telescope. Source: NASA JPL
+%d days to perihelion
+%d days since perihelion
+%.2f AU from Earth
+Meteor showers
+The best time is when the sky is dark and the radiant is highest. Hourly rates assume an ideal sky; city light and moonlight reduce them a lot. Source: International Meteor Organization
+Active
+Best at
+  altitude %.0f°
+Not visible from here
+Up to %d per hour   moonlight %.0f%%   %d km/s
+Meteors
+Typhoons, hurricanes, cyclones
+Light blue marks winds over 60 km/h, orange over 90, red over 120. The dotted white line is the forecast and the faint outline its spread. Follow your local authorities on evacuation. Source: GDACS
+Cyclones
+There are no active storms
+Volcanic ash warnings for aviation
+ until
+Volcanoes on alert (US)
+Sources: worldwide aviation weather (SIGMET), USGS. For volcanoes in Japan, check the Japan Meteorological Agency.
+Quakes/events
+Volcanic ash
+Norway
+Ireland
+United States
+Boston
+Search by train number, line or destination
+Trains running now
+Only railways that publish positions for free are covered. Japan is not included because it has no open position data usable without an account.
+No position is available for this train.
+Departed
+Maximum wind
+Observed position
+Observed at
+Affected areas
+Track forecast
+No forecast yet
+This storm is no longer reported.
+Ash area
+Ash height
+Movement
+Airspace
+Issued
+Valid until
+This warning has expired.
+Full commercial songs (official services)
+Search these words on an official service
+Popular
+By country
+History
+All genres
+Pop
+Electronic
+Hip-hop
+Rock
+House
+Lo-fi
+Jazz
+Popular full-length tracks
+Could not load
+Favourite tracks
+Recently played
+Press ☆ on a track to add it here
+Tracks you play appear here
+ – top songs
+ – radio
+Now playing
+Paused
+Stops in %d min
+Sleep timer
+Play full song
+Hide
+Open in browser
+Could not prepare the in-app view. Please open it in your browser.
+Calculator
+e.g. (1200+350)*1.1, sqrt(2), 5^3, sin(30)
+Keep typing the expression
+Currency
+Length
+Weight
+Temperature
+Volume
+Data
+Unit conversion
+Miles
+Yards
+Feet
+Inches
+Nautical miles
+Shaku
+Astronomical units
+Light years
+Tonnes
+Pounds
+Ounces
+Kan
+Knots
+Mach (sea level)
+Speed of light
+Hectares
+Ares
+Tsubo
+Tatami mats
+Acres
+Square feet
+Tokyo Domes
+Go
+Sho
+Gallons (US)
+Cups (US)
+Tablespoons
+Teaspoons
+Value
+Click a row to convert from that unit. Right-click to copy the value.
+Japanese yen
+US dollar
+Euro
+British pound
+Chinese yuan
+South Korean won
+New Taiwan dollar
+Hong Kong dollar
+Australian dollar
+Canadian dollar
+Swiss franc
+Thai baht
+Indian rupee
+Singapore dollar
+Vietnamese dong
+Philippine peso
+Reference rates, updated daily. Source: ExchangeRate-API
+Timer finished
+Timer
+Notifies you when done
+min
+Start
+%d min
+Stopwatch
+Reset
+Tokyo
+Seoul
+Beijing
+Bangkok
+Delhi
+Dubai
+Moscow
+Cairo
+Paris
+São Paulo
+New York
+Chicago
+Denver
+Los Angeles
+Honolulu
+Sydney
+Auckland
+World time, sunrise and sunset
+This version of Windows has no readable time zone data.
+Sunrise
+  Sunset
+Notes
+Type a note and press Enter
+Saved only on this PC. Click to copy.
+A word, place or person to look up
+Source: Wikipedia (CC BY-SA 4.0)
+Searches the encyclopedia. For articles about places, you can jump there on the map.
+Show on map
+Calculate
+Clock
+Look up
+Around 1945–1950
+GSI Japan aerial photos (around 1945–1950)
+Around 1961–1969
+GSI Japan aerial photos (around 1961–1969)
+Around 1974–1978
+GSI Japan aerial photos (around 1974–1978)
+Around 1987–1990
+GSI Japan aerial photos (around 1987–1990)
+1989
+1999
+Information
+Media
+Tracking
+Earth & space
+Watch
+Tools
+Show panels (F9)
+Ctrl+K search   F9 hide panels   F11 full screen   Space pause music
+Military sites
+Land bases
+Air bases
+Naval bases
+Barracks
+Radar / missile
+Unnamed site
+Idle (starts when military sites are shown)
+%d sites / %d countries
+%d sites (partly received)
+Military sites (OSM, Wikidata)
+At sea or unassigned
+Site or country (e.g. Yokosuka, Ramstein)
+Country: all
+Sites from public maps, encyclopedias and a hand-entered list. Not complete; some entries are outdated or speculative. Faint marks are closed or unconfirmed sites. Sources: © OpenStreetMap contributors (ODbL), Wikidata
+Sites by country
+%s sites / %d countries
+Sites
+Operated by %s
+This site is no longer listed.
+Operating country
+Operator
+Current use
+Listed on public map
+Unconfirmed
+Country
+Command / HQ
+Nuclear / labs
+Test ranges
+Intel / bunkers
+Reliability
+High
+Medium
+Low (partly speculative)
+Position check
+Checked against public sources
+Unchecked (approximate)
+Closed / former site
