@@ -32,7 +32,8 @@ struct Route { std::wstring airline; Airport from, to; bool known = false; };
 struct Photo { std::string image, link; std::wstring by; };
 struct Ship { int mmsi = 0, type = 0; std::wstring name, dest; float lat = 0, lon = 0, sog = 0, cog = 0; double t = 0; };
 struct JpQuake { std::wstring place; int scale = 0; float lat = 0, lon = 0, mag = 0, depth = 0; double t = 0; std::wstring tsunami; };
-struct Hazard { std::string kind, link; std::wstring title; float lat = 0, lon = 0; double t = 0; };
+struct Hazard { std::string kind, link; std::wstring title; float lat = 0, lon = 0; double t = 0; std::string id; };
+struct Aurora { float lat = 0, lon = 0, p = 0; };             // p = 見える確率[%]
 struct Warning { std::wstring text; double t = 0; };         // 緊急地震速報・津波・大きな地震
 struct SpaceWx { std::vector<float> kp; float wind = 0; std::wstring flare, flareMax; double t = 0; };
 struct Launch { std::wstring name, status, pad; double t = 0; };
@@ -92,7 +93,10 @@ extern Snap<std::vector<int>> fearGreed;                 // 新しい順
 extern Snap<double> radarTime;
 extern Snap<std::vector<AiModel>> aiModels;             // 能力指数の高い順
 extern Snap<std::map<std::string, Air>> air;
-extern std::atomic<bool> radarWanted, shipsWanted;
+extern Snap<std::vector<Aurora>> aurora;
+extern std::atomic<bool> radarWanted, shipsWanted, auroraWanted;
+std::vector<Hazard> parseHazards(const std::string& json);
+std::vector<Aurora> parseAurora(const std::string& json);
 
 struct Texture { int w = 0, h = 0; std::vector<uint32_t> px; };   // BGRA
 struct Patch { Texture tex; float lon0, lat0, lonSpan, latSpan; };

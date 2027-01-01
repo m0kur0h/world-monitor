@@ -38,6 +38,9 @@ public:
     double eyeKm() const { return clear_ * kEarthKm; }      // 視点の対地高度
     const Tiles& tiles() const { return tiles_; }
     bool ready() const { return hasDay_; }
+    float detail = 1;                       // 地図画像の細かさの倍率
+    int captureW = 0, captureH = 0;         // 0以外: この大きさの保存に足りる細かさの画像を先に読み込む
+    bool capture(const std::vector<GlobePoint>& pts, const std::vector<GlobeLine>& lines, Microsoft::WRL::ComPtr<ID3D11Texture2D>& out);      // 呼んだ後は updateCamera で画面の視点に戻す
 private:
     template <class T> using P = Microsoft::WRL::ComPtr<T>;
     P<ID3D11Device> dev_; P<ID3D11DeviceContext> ctx_;

@@ -351,13 +351,19 @@ void Globe::patchLogic() {
     feeds::requestPatch((float)lat, (float)lon, span, true);
 }
 
+bool Globe::capture(const std::vector<GlobePoint>& pts, const std::vector<GlobeLine>& lines, P<ID3D11Texture2D>& out) {
+    D3D11_TEXTURE2D_DESC td{ (UINT)captureW, (UINT)captureH, 1, 1, DXGI_FORMAT_B8G8R8A8_UNORM, { 1, 0 }, D3D11_USAGE_DEFAULT, D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE };
+    if (captureW <= 0 || captureH <= 0 || FAILED(dev_->CreateTexture2D(&td, nullptr, &out))) return false;
+    RECT r{ 0, 0, captureW, captureH }; updateCamera(r); render(out.Get(), r, pts, lines); bool ok = rtv_ && dsv_; w_ = h_ = 0; color_.Reset(); depth_.Reset(); rtv_.Reset(); dsv_.Reset(); return ok;
+}
 void Globe::render(ID3D11Texture2D* target, RECT view, const std::vector<GlobePoint>& pts, const std::vector<GlobeLine>& lines) {
     D3D11_TEXTURE2D_DESC td; target->GetDesc(&td);
     if (td.Width != w_ || td.Height != h_) {
         w_ = td.Width; h_ = td.Height; color_.Reset(); depth_.Reset(); rtv_.Reset(); dsv_.Reset();
-        UINT q = 0; dev_->CheckMultisampleQualityLevels(td.Format, 4, &q); samples_ = q ? 4 : 1;
-        D3D11_TEXTURE2D_DESC c{ w_, h_, 1, 1, td.Format, { samples_, 0 }, D3D11_USAGE_DEFAULT, D3D11_BIND_RENDER_TARGET };
-        dev_->CreateTexture2D(&c, nullptr, &color_); c.Format = DXGI_FORMAT_D32_FLOAT; c.BindFlags = D3D11_BIND_DEPTH_STENCIL; dev_->CreateTexture2D(&c, nullptr, &depth_);
+        for (UINT n : { 4u, 2u, 1u }) {      // 8Kではメモリーが足りないことがあるので、なめらかさを下げて試す
+            UINT q = 0; dev_->CheckMultisampleQualityLevels(td.Format, n, &q); if (!q && n > 1) continue; samples_ = n; color_.Reset(); depth_.Reset();
+            D3D11_TEXTURE2D_DESC c{ w_, h_, 1, 1, td.Format, { samples_, 0 }, D3D11_USAGE_DEFAULT, D3D11_BIND_RENDER_TARGET };
+            dev_->CreateTexture2D(&c, nullptr, &color_); c.Format = DXGI_FORMAT_D32_FLOAT; c.BindFlags = D3D11_BIND_DEPTH_STENCIL; dev_->CreateTexture2D(&c, nullptr, &depth_); if (color_ && depth_) break; }
         if (!color_ || !depth_) return;
         dev_->CreateRenderTargetView(color_.Get(), nullptr, &rtv_); dev_->CreateDepthStencilView(depth_.Get(), nullptr, &dsv_);
     }
@@ -380,7 +386,9 @@ void Globe::render(ID3D11Texture2D* target, RECT view, const std::vector<GlobePo
     cb.extra2 = { alt > 0.2f ? 400.f : alt > 0.05f ? 200.f : alt > 0.012f ? 100.f : alt > 0.003f ? 40.f : 10.f, (float)surfaceGap(), layer > 0 ? 1.f : 0.f, mode == 1 ? (float)smooth(0.10, 0.04, alt) : layer };
     if (layer > 0) {
         TileView tv{}; for (int i = 0; i < 3; i++) tv.eye[i] = eye_[i]; tv.right = { (float)rt_[0], (float)rt_[1], (float)rt_[2] }; tv.up = { (float)up_[0], (float)up_[1], (float)up_[2] }; tv.fwd = { (float)fw_[0], (float)fw_[1], (float)fw_[2] };
-        tv.tx = (float)tx_; tv.ty = (float)ty_; tv.pxScale = (float)(vh / (2 * ty_)); tv.lat = lat; tv.lon = lon; tv.alt = alt; tv.heightK = hs; tv.images = mode == 0 || (mode == 1 && alt < 0.1f); tiles_.update(tv, draws_);
+        tv.tx = (float)tx_; tv.ty = (float)ty_; tv.pxScale = (float)(vh / (2 * ty_)); tv.lat = lat; tv.lon = lon; tv.alt = alt; tv.heightK = hs; tv.images = mode == 0 || (mode == 1 && alt < 0.1f); tv.detail = detail;
+        if (captureH) { tv.detail = std::max(1.f, detail); tv.pxScale = std::max(tv.pxScale, (float)(captureH / (2 * ty_))); tv.tx = std::max(tv.tx, (float)(ty_ * captureW / captureH)); tv.maxDraw = 1600; } else if (vh > 1500) tv.maxDraw = 1000;
+        tiles_.update(tv, draws_);
     } else draws_.clear();
     D3D11_MAPPED_SUBRESOURCE m;
     if (SUCCEEDED(ctx_->Map(cb_.Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &m))) { memcpy(m.pData, &cb, sizeof cb); ctx_->Unmap(cb_.Get(), 0); }

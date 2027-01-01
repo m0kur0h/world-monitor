@@ -189,5 +189,9 @@ void surface(Rect r, ID3D11Texture2D* t, float aspect, bool cover, Zoom z) {
     ComPtr<IDXGISurface> s; ComPtr<ID2D1Bitmap1> b; if (FAILED(t->QueryInterface(IID_PPV_ARGS(&s)))) return;
     if (SUCCEEDED(gDc->CreateBitmapFromDxgiSurface(s.Get(), D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_NONE, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE)), &b))) drawBitmap(r, b.Get(), aspect, cover, z);
 }
+void caption(ID3D11Texture2D* t, float dpi, const std::wstring& s) {
+    ComPtr<IDXGISurface> f; ComPtr<ID2D1Bitmap1> b; if (s.empty() || FAILED(t->QueryInterface(IID_PPV_ARGS(&f))) || FAILED(gDc->CreateBitmapFromDxgiSurface(f.Get(), D2D1::BitmapProperties1(D2D1_BITMAP_OPTIONS_TARGET | D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE), dpi, dpi), &b))) return;
+    gDc->SetTarget(b.Get()); gDc->SetDpi(dpi, dpi); gDc->BeginDraw(); auto z = b->GetSize(); float w = std::min(textWidth(s, Small) + 20, z.width - 16); Rect r{ z.width - w - 8, z.height - 30, w, 22 }; fill(r, Bg, 0.6f); text({ r.x + 10, r.y, r.w - 12, r.h }, s, Small, White); gDc->EndDraw(); gDc->SetTarget(nullptr);
+}
 void scanlines(Rect r) { if (gScan) gDc->FillRectangle(rc(r), gScan.Get()); }
 }

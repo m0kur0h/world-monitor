@@ -31,7 +31,7 @@ Snap<std::map<std::string, std::vector<Channel>>> tv;
 Snap<Social> social;
 std::atomic<double> usdJpy{ 0 };
 Snap<std::vector<Airport>> airports; Snap<std::vector<Ship>> ships; Snap<std::vector<JpQuake>> jpQuakes; Snap<std::vector<Hazard>> hazards; Snap<Warning> warning; Snap<SpaceWx> spaceWx;
-Snap<std::vector<Launch>> launches; Snap<std::vector<Vuln>> vulns; Snap<std::vector<Cable>> cables; Snap<std::vector<int>> fearGreed; Snap<double> radarTime; Snap<std::vector<AiModel>> aiModels; Snap<std::map<std::string, Air>> air; std::atomic<bool> radarWanted{ false }, shipsWanted{ false };
+Snap<std::vector<Launch>> launches; Snap<std::vector<Vuln>> vulns; Snap<std::vector<Cable>> cables; Snap<std::vector<int>> fearGreed; Snap<double> radarTime; Snap<std::vector<AiModel>> aiModels; Snap<std::map<std::string, Air>> air; std::atomic<bool> radarWanted{ false }, shipsWanted{ false }, auroraWanted{ false }; Snap<std::vector<Aurora>> aurora;
 Snap<std::shared_ptr<Texture>> texDay, texNight, texLive, texRain;
 Snap<std::shared_ptr<std::vector<float>>> texHeight;
 Snap<std::shared_ptr<Patch>> texPatch;
@@ -866,11 +866,14 @@ static bool loadJpQuake(std::wstring& note) {
     if (w.t > warned) { warned = w.t; MessageBeep(MB_ICONHAND); }
     warning.set(w); note = v.empty() ? std::wstring(L"記録なし") : rawFmt(L"最新 %s 震度%s", clockText(v[0].t, true, true).substr(5, 11).c_str(), scaleName(v[0].scale)); jpQuakes.set(std::move(v)); return true;
 }
-static bool loadHazards(std::wstring& note) {
-    Json j; int st; if (!getJson("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30", j, &st)) { note = rawFmt(L"HTTP %d", st); return false; } std::vector<Hazard> v;
+std::vector<Hazard> parseHazards(const std::string& s) {
+    std::vector<Hazard> v; Json j; if (!Json::parse(s, j)) return v;
     for (auto& e : j["events"].a) { if (e["geometry"].a.empty()) continue; auto& g = e["geometry"].a.back(); const Json* c = &g["coordinates"]; while (!c->a.empty() && c->a[0].type == Json::Arr) c = &c->a[0]; if (c->a.size() < 2) continue;
-        v.push_back({ e["categories"][0]["id"].s, e["sources"][0]["url"].s, W(e["title"].s), (float)(*c)[1].num(), (float)(*c)[0].num(), parseTime(g["date"].s) }); }
-    std::sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.t > b.t; }); note = rawFmt(L"進行中 %d 件", (int)v.size()); hazards.set(std::move(v)); return true;
+        v.push_back({ e["categories"][0]["id"].s, e["sources"][0]["url"].s, W(e["title"].s), (float)(*c)[1].num(), (float)(*c)[0].num(), parseTime(g["date"].s), e["id"].s }); }
+    std::sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.t > b.t; }); return v;
+}
+static bool loadHazards(std::wstring& note) {
+    HttpResult r = httpGet("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&days=30"); if (!r.ok() || r.body.find("\"events\"") == std::string::npos) { note = rawFmt(L"HTTP %d", r.status); return false; } auto v = parseHazards(r.body); note = rawFmt(L"進行中 %d 件", (int)v.size()); hazards.set(std::move(v)); return true;
 }
 
 // ---------------------------------------------------------------- 雨雲レーダー(メルカトル 8x8枚 -> 正距円筒)
@@ -893,6 +896,16 @@ static bool loadSpace(std::wstring& note) {
     SpaceWx s; Json k, w, x; bool a = getJson("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json", k), b = getJson("https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json", w), c = getJson("https://services.swpc.noaa.gov/json/goes/primary/xray-flares-latest.json", x);
     for (auto& e : k.a) s.kp.push_back((float)e["Kp"].num()); s.wind = (float)w[0]["proton_speed"].num(); s.flare = W(x[0]["current_class"].s); s.flareMax = W(x[0]["max_class"].s); s.t = nowSec();
     if (!a && !b && !c) { note = L"取得失敗"; return false; } note = rawFmt(L"Kp %.1f / 太陽風 %.0f km/s", s.kp.empty() ? 0.f : s.kp.back(), s.wind); spaceWx.set(std::move(s)); return a && b && c;
+}
+std::vector<Aurora> parseAurora(const std::string& s) {      // 1度間隔の格子から、見える可能性のある所だけを取り出す
+    std::vector<Aurora> v; Json j; if (!Json::parse(s, j)) return v;
+    for (auto& c : j["coordinates"].a) { if (c.a.size() < 3) continue; int lo = (int)c[(size_t)0].num(), la = (int)c[1].num(); float p = (float)c[2].num(); if (p < 5 || abs(la) < 30 || abs(la) > 89 || (lo & 1)) continue; v.push_back({ (float)la, (float)(lo > 180 ? lo - 360 : lo), std::min(p, 100.f) }); }
+    return v;
+}
+static bool loadAurora(std::wstring& note) {
+    static double got = 0; if (!auroraWanted) { note = L"待機 (オーロラ表示で起動)"; return true; }
+    if (nowSec() - got > 600) { HttpResult r = httpGet("https://services.swpc.noaa.gov/json/ovation_aurora_latest.json", "", 60000); if (!r.ok() || r.body.find("\"coordinates\"") == std::string::npos) { note = L"取得失敗"; return false; } aurora.set(parseAurora(r.body)); got = nowSec(); }
+    note = rawFmt(L"%s 受信", clockText(got, true).c_str()); return true;
 }
 static bool loadLaunches(std::wstring& note) {
     Json j; if (!cachedJson("https://ll.thespacedevs.com/2.2.0/launch/upcoming/?limit=20&mode=list", "launches.json", 3000, j)) { note = L"取得失敗"; return false; }      // 匿名枠は1時間15回
@@ -1094,6 +1107,7 @@ void start() {
     loop(L"自然災害 (NASA)", 900, loadHazards);
     loop(L"雨雲レーダー", 3, loadRadar);
     loop(L"宇宙天気 (NOAA)", 300, loadSpace);
+    loop(L"オーロラ予報 (NOAA)", 3, loadAurora);
     loop(L"ロケット打上げ", 3600, loadLaunches);
     loop(L"脆弱性 (CISA)", 10800, loadVulns);
     loop(L"海底ケーブル", 86400, loadCables);
